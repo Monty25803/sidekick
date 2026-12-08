@@ -31,8 +31,16 @@ service cloud.firestore {
       );
       allow delete: if false;
     }
+    function ownName() {
+      return get(/databases/$(database)/documents/sidekick_users/$(request.auth.uid)).data.name;
+    }
     match /sidekick_tasks/{taskId} {
-      allow read, write: if approved();
+      allow read: if approved();
+      allow create: if approved()
+        && request.resource.data.teamMember is string
+        && request.resource.data.teamMember.size() >= 2
+        && (isAdmin() || request.resource.data.teamMember == ownName());
+      allow update, delete: if isAdmin();
     }
   }
 }

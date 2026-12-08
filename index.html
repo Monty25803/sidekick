@@ -99,7 +99,8 @@
       padding: 0.4rem 0.8rem;
       font-size: 0.84rem;
     }
-    .who-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .who-btn { cursor: default; }
+    .who-btn:hover { background: rgba(255, 255, 255, 0.08); }
     .who-btn strong {
       max-width: 9rem;
       overflow: hidden;
@@ -171,6 +172,8 @@
       box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
       padding: 1rem 1.05rem 1.1rem;
     }
+    #approvals.is-waiting { border-color: #f59e0b; background: #fffbeb; }
+    #approvals .count-pill { background: #f59e0b; color: #1e1b4b; }
     .section-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
     .hint { color: #57534e; font-size: 0.88rem; line-height: 1.45; }
     .tiny { color: #57534e; font-size: 0.78rem; line-height: 1.4; }
@@ -379,14 +382,18 @@
     .card-top, .card-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
     .card-foot { align-items: center; margin-top: 0.75rem; }
     .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.7rem; }
-    .status-select {
-      appearance: none;
+    .status-pill, .status-select {
       border: 1px solid transparent;
       border-radius: 999px;
-      padding: 0.35rem 1.7rem 0.35rem 0.7rem;
+      padding: 0.35rem 0.7rem;
       font-size: 0.75rem;
       font-weight: 800;
       max-width: 11.2rem;
+    }
+    .status-pill { display: inline-flex; align-items: center; }
+    .status-select {
+      appearance: none;
+      padding-right: 1.7rem;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2378716c' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 0.45rem center;
@@ -950,19 +957,10 @@
       </div>
       <div class="header-actions">
         <div class="who-wrap" id="who-wrap">
-          <button type="button" class="who-btn" id="who-btn" aria-haspopup="dialog">
+          <div class="who-btn" id="who-btn">
             <i data-lucide="user-round" class="h-4 w-4"></i>
             <span id="who-prefix">Logging as:</span>
-            <strong id="who-name">Add your name</strong>
-            <span class="who-change" id="who-change" hidden>Change</span>
-          </button>
-          <div class="name-pop" id="name-pop" hidden role="dialog" aria-label="Your name">
-            <label class="lbl" for="name-input">My name</label>
-            <input class="field" id="name-input" maxlength="60" autocomplete="name" placeholder="Your name" style="margin-bottom:0.6rem;" />
-            <div style="display:flex;justify-content:flex-end;gap:0.4rem;">
-              <button type="button" class="btn btn-ghost" id="name-cancel">Cancel</button>
-              <button type="button" class="btn btn-primary" id="name-save">Save</button>
-            </div>
+            <strong id="who-name">Your name</strong>
           </div>
         </div>
         <div class="conn-pill is-sandbox" id="conn-pill" role="status">
@@ -980,7 +978,7 @@
           <span class="count-pill" id="people-count" hidden>0</span>
         </button>
         <button type="button" class="btn btn-soft" id="sign-out" hidden>Sign out</button>
-        <button type="button" class="icon-btn light" id="open-settings" aria-label="Open settings">
+        <button type="button" class="icon-btn light" id="open-settings" aria-label="Open settings" hidden>
           <i data-lucide="settings" class="h-5 w-5"></i>
         </button>
       </div>
@@ -991,8 +989,16 @@
   <main class="wrap" id="main">
     <div class="sync-banner" id="sync-banner" hidden>
       <p id="sync-banner-text"></p>
-      <button type="button" class="btn btn-soft" id="sync-banner-settings">Open settings</button>
+      <button type="button" class="btn btn-soft" id="sync-banner-settings" hidden>Open settings</button>
     </div>
+
+    <section class="panel" id="approvals" hidden aria-labelledby="approvals-title">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;">
+        <h2 class="section-title" id="approvals-title" style="margin:0;">Approvals</h2>
+        <span class="count-pill" id="approvals-count" hidden>0</span>
+      </div>
+      <div id="approval-list" style="margin-top:0.35rem;"></div>
+    </section>
 
     <section aria-label="Task totals">
       <div class="stat-grid" id="stats">
@@ -1038,7 +1044,7 @@
             </div>
             <div>
               <label class="lbl" for="field-member">Team member</label>
-              <input class="field" id="field-member" list="member-suggestions" maxlength="60" autocomplete="name" placeholder="Your name" />
+              <input class="field" id="field-member" maxlength="60" readonly />
             </div>
             <div>
               <label class="lbl" for="field-module">Module / area</label>
@@ -1160,6 +1166,10 @@
         </button>
       </div>
       <div class="drawer-body">
+        <div>
+          <label class="lbl" for="report-month" style="color:#57534e;">Report month</label>
+          <select class="field" id="report-month" aria-label="Report month"></select>
+        </div>
         <div class="report-kpis" aria-label="Export totals">
           <span>Total <strong id="r-total">0</strong></span>
           <span>Completed <strong id="r-completed">0</strong></span>
@@ -1218,7 +1228,7 @@
 
       <div style="margin-top:1rem;">
         <label class="lbl" for="settings-name">My name</label>
-        <input class="field" id="settings-name" maxlength="60" autocomplete="name" placeholder="Your name" />
+        <input class="field" id="settings-name" maxlength="60" autocomplete="name" placeholder="Your name" readonly />
       </div>
       <div style="margin-top:0.75rem;">
         <label class="lbl" for="cfg-admin">Admin email</label>
@@ -1478,8 +1488,16 @@ service cloud.firestore {
       );
       allow delete: if false;
     }
+    function ownName() {
+      return get(/databases/$(database)/documents/sidekick_users/$(request.auth.uid)).data.name;
+    }
     match /sidekick_tasks/{taskId} {
-      allow read, write: if approved();
+      allow read: if approved();
+      allow create: if approved()
+        && request.resource.data.teamMember is string
+        && request.resource.data.teamMember.size() >= 2
+        && (isAdmin() || request.resource.data.teamMember == ownName());
+      allow update, delete: if isAdmin();
     }
   }
 }`;
@@ -1841,15 +1859,21 @@ service cloud.firestore {
       renderSession();
       icons();
     }
+    function viewerIsAdmin() {
+      return !!(authUser && access === "ready" && profile?.role === "admin");
+    }
     function renderSession() {
       const signedIn = !!(authUser && access === "ready");
+      const admin = viewerIsAdmin();
       $("#sign-out").hidden = !signedIn;
-      const isAdmin = signedIn && profile?.role === "admin";
-      $("#open-people").hidden = !isAdmin;
+      $("#open-people").hidden = !admin;
+      $("#open-settings").hidden = !admin;
+      $("#sync-banner-settings").hidden = !admin;
       const pendingN = directory.filter((user) => user.status === "pending").length;
       const count = $("#people-count");
       count.hidden = !pendingN;
       count.textContent = pendingN ? String(pendingN) : "";
+      renderApprovals();
     }
     function stopProfileWatch() {
       if (typeof profileUnsub === "function") profileUnsub();
@@ -1933,20 +1957,37 @@ service cloud.firestore {
         renderPeople();
       });
     }
+    function personRow(user) {
+      const pending = user.status === "pending";
+      const actions = pending
+        ? `<div class="people-actions"><button type="button" class="btn btn-primary" data-approve="${esc(user.id)}">Approve</button><button type="button" class="btn btn-ghost" data-reject="${esc(user.id)}">Reject</button></div>`
+        : `<span class="mini-badge ${user.status === "approved" || user.role === "admin" ? "b-done" : "b-blocked"}">${esc(user.role === "admin" ? "Admin" : user.status || "")}</span>`;
+      return `<div class="people-row"><div><strong>${esc(user.name || "Teammate")}</strong><span>${esc(user.email || "")}</span></div>${actions}</div>`;
+    }
+    function renderApprovals() {
+      const panel = $("#approvals");
+      if (!panel) return;
+      const admin = viewerIsAdmin();
+      panel.hidden = !admin;
+      if (!admin) return;
+      const pending = directory.filter((user) => user.status === "pending");
+      panel.classList.toggle("is-waiting", pending.length > 0);
+      const count = $("#approvals-count");
+      count.hidden = pending.length === 0;
+      count.textContent = pending.length ? String(pending.length) : "";
+      $("#approval-list").innerHTML = pending.length
+        ? pending.map(personRow).join("")
+        : `<p class="hint" style="margin:0.7rem 0 0;">No one is waiting.</p>`;
+    }
     function renderPeople() {
       const list = $("#people-list");
       if (!list) return;
       if (!directory.length) {
         list.innerHTML = `<p class="hint">No accounts yet.</p>`;
-        return;
+      } else {
+        list.innerHTML = directory.map(personRow).join("");
       }
-      list.innerHTML = directory.map((user) => {
-        const pending = user.status === "pending";
-        const actions = pending
-          ? `<div class="people-actions"><button type="button" class="btn btn-primary" data-approve="${esc(user.id)}">Approve</button><button type="button" class="btn btn-ghost" data-reject="${esc(user.id)}">Reject</button></div>`
-          : `<span class="mini-badge ${user.status === "approved" || user.role === "admin" ? "b-done" : "b-blocked"}">${esc(user.role === "admin" ? "Admin" : user.status || "")}</span>`;
-        return `<div class="people-row"><div><strong>${esc(user.name || "Teammate")}</strong><span>${esc(user.email || "")}</span></div>${actions}</div>`;
-      }).join("");
+      renderApprovals();
       icons();
     }
     async function setUserStatus(uid, status) {
@@ -2211,14 +2252,9 @@ service cloud.firestore {
     }
     function renderIdentity() {
       const nameEl = $("#who-name");
-      const change = $("#who-change");
-      if (myName) {
-        nameEl.textContent = myName;
-        change.hidden = false;
-      } else {
-        nameEl.textContent = "Add your name";
-        change.hidden = true;
-      }
+      nameEl.textContent = myName || "Your name";
+      const member = $("#field-member");
+      if (member && myName) member.value = myName;
     }
     function renderStats(base, filters) {
       const stats = countStats(base);
@@ -2258,11 +2294,17 @@ service cloud.firestore {
       return `<select data-status-for="${esc(task.id)}" class="status-select ${meta.select}" aria-label="Status for ${esc(clip(task.description, 80))}">${options}</select>`;
     }
     function actionButtons(task) {
+      if (!viewerIsAdmin()) return "";
       const label = esc(clip(task.description, 60));
       return `<div class="row-actions">
         <button type="button" class="icon-btn" data-edit="${esc(task.id)}" aria-label="Edit task: ${label}" title="Edit"><i data-lucide="pencil" class="h-4 w-4"></i></button>
         <button type="button" class="icon-btn danger" data-delete="${esc(task.id)}" aria-label="Delete task: ${label}" title="Delete"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
       </div>`;
+    }
+    function statusControl(task) {
+      const meta = STATUS_META[task.status] || STATUS_META["In Progress"];
+      if (!viewerIsAdmin()) return `<span class="status-pill ${meta.select}">${esc(task.status)}</span>`;
+      return statusSelect(task);
     }
     function robotMarkup(className) {
       const source = $("#brand-mark");
@@ -2300,7 +2342,7 @@ service cloud.firestore {
               <span class="tiny" style="display:block;font-weight:600;">${esc(relativeLabel(task.date))} · ${esc(prettyDate(task.date))}</span>
             </span>
           </div>
-          ${statusSelect(task)}
+          ${statusControl(task)}
         </div>
         <div class="chips">
           <span class="chip">${esc(task.module)}</span>
@@ -2314,6 +2356,7 @@ service cloud.firestore {
       </article>`;
     }
     function tableHtml(list) {
+      const admin = viewerIsAdmin();
       const rows = list.map((task) => {
         const ticket = task.ticketId ? `<span class="ticket">${esc(task.ticketId)}</span>` : `<span class="tiny">—</span>`;
         const you = isMine(task.teamMember) ? `<span class="you-pill">You</span>` : "";
@@ -2325,14 +2368,14 @@ service cloud.firestore {
           <td>${ticket}</td>
           <td class="tiny" style="font-weight:700;color:#44403c;">${esc(task.workType)}</td>
           <td><div class="clamp-2" title="${esc(oneLine(task.description))}">${esc(task.description)}</div></td>
-          <td>${statusSelect(task)}</td>
-          <td>${actionButtons(task)}</td>
+          <td>${statusControl(task)}</td>
+          ${admin ? `<td>${actionButtons(task)}</td>` : ""}
         </tr>`;
       }).join("");
       return `<div class="table-wrap"><table class="tasks">
         <caption class="sr-only">Tasks for the selected month</caption>
         <thead><tr>
-          <th>Date</th><th>Team member</th><th>Module</th><th>Ticket</th><th>Work type</th><th>Description</th><th>Status</th><th>Actions</th>
+          <th>Date</th><th>Team member</th><th>Module</th><th>Ticket</th><th>Work type</th><th>Description</th><th>Status</th>${admin ? "<th>Actions</th>" : ""}
         </tr></thead>
         <tbody>${rows}</tbody>
       </table></div>`;
@@ -2360,7 +2403,7 @@ service cloud.firestore {
     function renderBoard(visible, filters) {
       const monthHas = tasks.some((task) => task.monthKey === filters.month);
       const sig = [
-        mode, phase, viewMode, myName, filters.month, monthHas ? "1" : "0", flashId || "",
+        mode, phase, viewMode, myName, viewerIsAdmin() ? "admin" : "member", filters.month, monthHas ? "1" : "0", flashId || "",
         visible.map((task) => [task.id, task.date, task.teamMember, task.module, task.ticketId, task.workType, task.status, task.description, task.updatedAt].join("\u001f")).join("\u001e"),
       ].join("|");
       if (sig === boardKey) return;
@@ -2372,7 +2415,8 @@ service cloud.firestore {
         return;
       }
       if (mode === "live" && phase === "error" && tasks.length === 0) {
-        board.innerHTML = `<div class="empty"><h3>Sidekick can't read Firestore yet</h3><p class="hint">${esc(connectionError || "The live listener stopped.")}</p><button type="button" class="btn btn-primary" data-action="settings">Open settings</button></div>`;
+        const settings = viewerIsAdmin() ? `<button type="button" class="btn btn-primary" data-action="settings">Open settings</button>` : "";
+        board.innerHTML = `<div class="empty"><h3>Sidekick can't read Firestore yet</h3><p class="hint">${esc(connectionError || "The live listener stopped.")}</p>${settings}</div>`;
         return;
       }
       if (!visible.length) {
@@ -2503,7 +2547,31 @@ service cloud.firestore {
       return `<h3>Sidekick Monthly Work Summary - ${esc(label)}</h3><p class="hint" style="margin:0.35rem 0 0;">${esc(`${stats.total} total · ${stats.completed} completed · ${stats.inProgress} in progress · ${stats.blocked} blocked · ${stats.pending} pending review`)}</p>${groups}`;
     }
 
-    function renderReport(visible, filters) {
+    function monthOptionHtml(keys, selected) {
+      const current = currentMonthKey();
+      return keys.map((key) => {
+        const suffix = key === current ? " · This month" : "";
+        return `<option value="${esc(key)}"${key === selected ? " selected" : ""}>${esc(monthLabel(key) + suffix)}</option>`;
+      }).join("");
+    }
+    function syncReportMonth() {
+      const sel = $("#report-month");
+      if (!sel) return;
+      const keys = monthKeys();
+      const selected = keys.includes(sel.value) ? sel.value : ($("#filter-month").value || currentMonthKey());
+      sel.innerHTML = monthOptionHtml(keys, selected);
+    }
+    function reportFilters() {
+      syncReportMonth();
+      const month = $("#report-month").value || currentFilters().month;
+      return { month, member: "", status: "", type: "", search: "" };
+    }
+    function tasksForReport(filters) {
+      return tasks.filter((task) => task.monthKey === filters.month).slice().sort(byRecent);
+    }
+    function renderReport() {
+      const filters = reportFilters();
+      const visible = tasksForReport(filters);
       const label = monthLabel(filters.month);
       const stats = countStats(visible);
       const markdown = buildMarkdown(visible, label, filters);
@@ -2543,7 +2611,7 @@ service cloud.firestore {
       renderStats(base, filters);
       renderResultMeta(visible, filters);
       renderBoard(visible, filters);
-      if (!$("#drawer-root").hidden) renderReport(visible, filters);
+      if (!$("#drawer-root").hidden) renderReport();
       icons();
     }
     function renderFromData() {
@@ -2619,6 +2687,7 @@ service cloud.firestore {
       event.preventDefault();
       if (writeLock) return;
       const fields = readFields("field-");
+      if (myName) fields.teamMember = myName;
       const problem = validate(fields, "field-");
       if (problem) {
         showFormError("#form-error", problem);
@@ -2670,7 +2739,7 @@ service cloud.firestore {
     }
 
     async function updateStatus(id, status) {
-      if (!STATUSES.includes(status)) return;
+      if (!viewerIsAdmin() || !STATUSES.includes(status)) return;
       if (mode === "sandbox") {
         const task = sandboxTasks.find((item) => item.id === id);
         if (!task || task.status === status) return;
@@ -2694,6 +2763,7 @@ service cloud.firestore {
     }
 
     function openEdit(id) {
+      if (!viewerIsAdmin()) return;
       const task = tasks.find((item) => item.id === id);
       if (!task) return;
       editingId = id;
@@ -2711,6 +2781,7 @@ service cloud.firestore {
     }
     async function saveEdit(event) {
       event.preventDefault();
+      if (!viewerIsAdmin()) return;
       const fields = readFields("edit-");
       const problem = validate(fields, "edit-");
       if (problem) {
@@ -2747,6 +2818,7 @@ service cloud.firestore {
     }
 
     function confirmDelete(id) {
+      if (!viewerIsAdmin()) return;
       const task = tasks.find((item) => item.id === id);
       if (!task) return;
       const blurb = clip(task.description, 160);
@@ -2903,6 +2975,7 @@ service cloud.firestore {
       });
     }
     function openSettings() {
+      if (!viewerIsAdmin()) return;
       $("#settings-name").value = myName;
       $("#cfg-admin").value = adminEmail();
       fillConfigForm(readConfigRaw());
@@ -2913,20 +2986,11 @@ service cloud.firestore {
       $("#settings-name").focus();
     }
     function closeSettings() {
-      const typed = $("#settings-name").value.trim();
-      if (typed.length >= 2) rememberName(typed, true);
       store.set(LS.setup, "1");
       closeModal("#settings");
       renderView();
     }
     async function applySettings() {
-      const typed = $("#settings-name").value.trim();
-      if (typed && typed.length < 2) {
-        showSettingsError("Use at least 2 letters in your name.");
-        $("#settings-name").focus();
-        return;
-      }
-      if (typed) rememberName(typed, true);
       const cfg = formConfig();
       if (Object.keys(cfg).length) store.set(LS.config, JSON.stringify(cfg));
       const admin = $("#cfg-admin").value.trim().toLowerCase();
@@ -3003,20 +3067,7 @@ service cloud.firestore {
       $("#filter-search").value = "";
       renderView();
     }
-    function hideNamePop() {
-      $("#name-pop").hidden = true;
-    }
-    function saveNameFromPop() {
-      const name = $("#name-input").value.trim();
-      if (name.length < 2) {
-        toast("Enter at least 2 letters.", "error");
-        return;
-      }
-      rememberName(name, true);
-      hideNamePop();
-      renderView();
-      toast("Name saved");
-    }
+    function hideNamePop() {}
     function setReportTab(name) {
       reportTab = name;
       ["summary", "email", "csv"].forEach((tab) => {
@@ -3061,8 +3112,8 @@ service cloud.firestore {
       toast(`Downloaded sidekick-work-${monthKey}.csv`);
     }
     function reportBundle() {
-      const filters = currentFilters();
-      const visible = getVisible(filters);
+      const filters = reportFilters();
+      const visible = tasksForReport(filters);
       const label = monthLabel(filters.month);
       return { filters, visible, label, markdown: buildMarkdown(visible, label, filters), email: buildEmail(visible, label, filters), csv: buildCsv(visible) };
     }
@@ -3185,16 +3236,20 @@ service cloud.firestore {
       $("#sign-out").addEventListener("click", leave);
       $("#auth-signout").addEventListener("click", leave);
       $("#open-people").addEventListener("click", () => { renderPeople(); openModal("#people"); });
-      $("#people-list").addEventListener("click", async (event) => {
+      async function onPeopleClick(event) {
         const approve = event.target.closest("[data-approve]");
         const reject = event.target.closest("[data-reject]");
+        if (!approve && !reject) return;
+        if (!viewerIsAdmin()) return;
         try {
           if (approve) await setUserStatus(approve.dataset.approve, "approved");
-          else if (reject) await setUserStatus(reject.dataset.reject, "rejected");
+          else await setUserStatus(reject.dataset.reject, "rejected");
         } catch (err) {
           toast(explainAuth(err), "error");
         }
-      });
+      }
+      $("#people-list").addEventListener("click", onPeopleClick);
+      $("#approval-list").addEventListener("click", onPeopleClick);
       $("#settings").addEventListener("keydown", (event) => {
         if (event.key === "Enter" && (event.target.tagName === "INPUT" || event.target.tagName === "SELECT")) {
           event.preventDefault();
@@ -3244,23 +3299,9 @@ service cloud.firestore {
           else if (name === "drawer") closeDrawer();
           return;
         }
-        if (!$("#name-pop").hidden && !event.target.closest("#who-wrap")) hideNamePop();
       });
-      $("#who-btn").addEventListener("click", () => {
-        const pop = $("#name-pop");
-        if (pop.hidden) {
-          $("#name-input").value = myName;
-          pop.hidden = false;
-          $("#name-input").focus();
-        } else hideNamePop();
-      });
-      $("#name-cancel").addEventListener("click", hideNamePop);
-      $("#name-save").addEventListener("click", saveNameFromPop);
-      $("#name-input").addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          saveNameFromPop();
-        }
+      $("#report-month").addEventListener("change", () => {
+        if (!$("#drawer-root").hidden) renderReport();
       });
       $$("[data-tab]").forEach((btn) => {
         btn.addEventListener("click", () => setReportTab(btn.dataset.tab));
