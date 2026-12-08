@@ -537,6 +537,7 @@
     }
     .modal-root.is-open { opacity: 1; }
     #confirm { z-index: 60; }
+    #settings { z-index: 80; }
     .modal-backdrop { position: absolute; inset: 0; background: rgba(30, 27, 75, 0.48); backdrop-filter: blur(3px); }
     .modal-card {
       position: relative;
@@ -604,7 +605,7 @@
 
     .toast {
       position: fixed;
-      z-index: 70;
+      z-index: 90;
       left: 50%;
       bottom: 1.15rem;
       transform: translateX(-50%) translateY(0.5rem);
@@ -648,6 +649,57 @@
     @media (max-width: 420px) {
       .conn-pill { white-space: normal; }
     }
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      background:
+        radial-gradient(900px 420px at 0% 0%, rgba(245, 158, 11, 0.22), transparent 55%),
+        radial-gradient(800px 380px at 100% 0%, rgba(13, 148, 136, 0.16), transparent 50%),
+        var(--sand);
+    }
+    .auth-card {
+      width: min(100%, 26rem);
+      background: white;
+      border-radius: 1.4rem;
+      padding: 1.35rem 1.25rem 1.1rem;
+      box-shadow: 0 18px 50px rgba(30, 27, 75, 0.12);
+    }
+    .auth-brand { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+    .auth-brand h2 { margin: 0; color: var(--navy); font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; }
+    .auth-mark { width: 52px; height: 52px; display: block; border-radius: 16px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin-bottom: 0.85rem; background: #f5f5f4; padding: 0.25rem; border-radius: 0.85rem; }
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      border-radius: 0.65rem;
+      padding: 0.45rem 0.6rem;
+      font-weight: 800;
+      color: #57534e;
+      cursor: pointer;
+    }
+    .auth-tab.is-on { background: white; color: var(--navy); box-shadow: 0 1px 2px rgba(30, 27, 75, 0.08); }
+    .auth-card .stack-field { margin-top: 0.65rem; }
+    .auth-card .btn-block { margin-top: 0.85rem; }
+    .auth-links { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.35rem; }
+    .auth-links button { background: none; border: 0; color: var(--indigo); font-weight: 700; cursor: pointer; padding: 0.35rem 0; }
+    .wait-card { text-align: center; padding: 0.4rem 0.2rem 0.2rem; }
+    .wait-card h2 { margin: 0; color: var(--navy); font-size: 1.25rem; }
+    .wait-card p { margin: 0.45rem 0 0; color: #57534e; font-weight: 650; }
+    .people-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #f5f5f4;
+    }
+    .people-row strong { display: block; color: var(--navy); }
+    .people-row span { color: #57534e; font-size: 0.82rem; }
+    .people-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation: none !important;
@@ -661,6 +713,69 @@
     <strong style="display:block;font-size:1.05rem;">Sidekick couldn’t finish loading.</strong>
     <p style="margin:0.45rem 0 0;line-height:1.45;">Check the connection and refresh.</p>
   </div>
+  <div id="auth-gate" class="auth-gate" hidden>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <svg class="auth-mark" viewBox="0 0 80 80" aria-hidden="true">
+          <rect width="80" height="80" rx="18" fill="#1E1B4B" />
+          <rect x="22" y="16" width="36" height="28" rx="14" fill="#FBBF24" />
+          <rect x="27.5" y="21" width="25" height="18" rx="9" fill="#FFF7ED" />
+          <circle cx="35" cy="29" r="2.35" fill="#1E1B4B" />
+          <circle cx="45" cy="29" r="2.35" fill="#1E1B4B" />
+          <path d="M36 34.2c1.1 1.5 2.3 2.2 4 2.2s2.9-.7 4-2.2" stroke="#1E1B4B" stroke-width="1.5" stroke-linecap="round" fill="none" />
+          <path d="M40 43c-8 1.2-14 6.5-12.2 14.2C29.5 64.5 34 70 40 71.2 46 70 50.5 64.5 52.2 57.2 54 49.5 48 44.2 40 43z" fill="#F59E0B" />
+          <circle cx="40" cy="58.5" r="7.1" fill="#0D9488" />
+          <path d="M36.6 58.6l2.5 2.5 4.8-5.1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <h2>Sidekick</h2>
+      </div>
+      <div id="auth-forms">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab is-on" id="tab-login" role="tab" aria-selected="true">Log in</button>
+          <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">Register</button>
+        </div>
+        <form id="login-form">
+          <div class="stack-field">
+            <label class="lbl" for="login-email">Email</label>
+            <input class="field" id="login-email" type="email" autocomplete="username" required />
+          </div>
+          <div class="stack-field">
+            <label class="lbl" for="login-password">Password</label>
+            <input class="field" id="login-password" type="password" autocomplete="current-password" minlength="6" required />
+          </div>
+          <p class="form-error" id="login-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block" id="login-submit">Log in</button>
+        </form>
+        <form id="register-form" hidden>
+          <div class="stack-field">
+            <label class="lbl" for="reg-name">Name</label>
+            <input class="field" id="reg-name" maxlength="60" autocomplete="name" required />
+          </div>
+          <div class="stack-field">
+            <label class="lbl" for="reg-email">Email</label>
+            <input class="field" id="reg-email" type="email" autocomplete="email" required />
+          </div>
+          <div class="stack-field">
+            <label class="lbl" for="reg-password">Password</label>
+            <input class="field" id="reg-password" type="password" autocomplete="new-password" minlength="6" required />
+          </div>
+          <p class="form-error" id="reg-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block" id="reg-submit">Create account</button>
+        </form>
+        <div class="auth-links">
+          <button type="button" id="forgot-password">Forgot password</button>
+          <button type="button" id="auth-setup">Setup</button>
+          <button type="button" id="auth-sample">Sample data</button>
+        </div>
+      </div>
+      <div id="auth-wait" class="wait-card" hidden>
+        <h2 id="auth-wait-title">Waiting for approval</h2>
+        <p id="auth-wait-copy"></p>
+        <button type="button" class="btn btn-ghost btn-block" id="auth-signout">Sign out</button>
+      </div>
+    </div>
+  </div>
+
   <a class="skip" href="#board">Skip to tasks</a>
 
   <header class="site-header">
@@ -733,6 +848,12 @@
           <span>Monthly report</span>
           <span class="count-pill" id="report-count">0</span>
         </button>
+        <button type="button" class="btn btn-soft" id="open-people" hidden>
+          <i data-lucide="users" class="h-4 w-4"></i>
+          <span>People</span>
+          <span class="count-pill" id="people-count" hidden>0</span>
+        </button>
+        <button type="button" class="btn btn-soft" id="sign-out" hidden>Sign out</button>
         <button type="button" class="icon-btn light" id="open-settings" aria-label="Open settings">
           <i data-lucide="settings" class="h-5 w-5"></i>
         </button>
@@ -973,6 +1094,10 @@
         <label class="lbl" for="settings-name">My name</label>
         <input class="field" id="settings-name" maxlength="60" autocomplete="name" placeholder="Your name" />
       </div>
+      <div style="margin-top:0.75rem;">
+        <label class="lbl" for="cfg-admin">Admin email</label>
+        <input class="field" id="cfg-admin" type="email" autocomplete="email" placeholder="you@company.com" />
+      </div>
 
       <div class="mode-row" style="margin-top:0.9rem;">
         <button type="button" class="switch is-on" id="sandbox-toggle" role="switch" aria-checked="true" aria-labelledby="sandbox-label">
@@ -1037,6 +1162,19 @@ service cloud.firestore {
           <button type="button" class="btn btn-primary" id="settings-save">Save</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-root" id="people" hidden>
+    <div class="modal-backdrop" data-dismiss="people"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="people-title">
+      <div class="modal-head">
+        <h2 id="people-title">People</h2>
+        <button type="button" class="icon-btn" data-dismiss="people" aria-label="Close people">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="people-list" style="margin-top:0.4rem;"></div>
     </div>
   </div>
 
@@ -1132,11 +1270,22 @@ service cloud.firestore {
       addDoc,
       updateDoc,
       deleteDoc,
+      setDoc,
+      getDoc,
       onSnapshot,
       serverTimestamp,
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      sendPasswordResetEmail,
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const COLLECTION = "sidekick_tasks";
+    const USERS = "sidekick_users";
     const SEED_VER = "2";
     const LS = {
       config: "sidekick_firebase_config",
@@ -1147,6 +1296,7 @@ service cloud.firestore {
       setup: "sidekick_setup_done",
       view: "sidekick_view",
       formOpen: "sidekick_form_open",
+      admin: "sidekick_admin_email",
     };
     const CONFIG_KEYS = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
     const WORK_TYPES = ["Feature Development", "Bug Fix", "Support & Maintenance", "Testing / Deployment", "Research & Planning"];
@@ -1158,14 +1308,47 @@ service cloud.firestore {
       "Blocked": { select: "st-blocked", stripe: "stripe-blocked", badge: "b-blocked" },
       "Pending Review": { select: "st-review", stripe: "stripe-review", badge: "b-review" },
     };
-    const RULES = `rules_version = '2';
+    function rulesFor(adminEmail) {
+      const email = String(adminEmail || "admin@example.com").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      return `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == '${email}';
+    }
+    function approved() {
+      return isAdmin() || (
+        signedIn() &&
+        exists(/databases/$(database)/documents/sidekick_users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/sidekick_users/$(request.auth.uid)).data.status == 'approved'
+      );
+    }
+    match /sidekick_users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && (
+          (request.auth.token.email != '${email}' && request.resource.data.role == 'member' && request.resource.data.status == 'pending')
+          || (request.auth.token.email == '${email}' && request.resource.data.role == 'admin' && request.resource.data.status == 'approved')
+        );
+      allow update: if signedIn() && (
+        (isAdmin() && request.resource.data.email == resource.data.email && request.resource.data.role == resource.data.role && request.resource.data.status in ['pending', 'approved', 'rejected'])
+        || (request.auth.uid == userId && request.auth.token.email == '${email}' && request.resource.data.role == 'admin' && request.resource.data.status == 'approved' && request.resource.data.email == resource.data.email)
+      );
+      allow delete: if false;
+    }
     match /sidekick_tasks/{taskId} {
-      allow read, write: if true;
+      allow read, write: if approved();
     }
   }
 }`;
+    }
 
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -1189,6 +1372,15 @@ service cloud.firestore {
     let viewMode = "cards";
     let firebaseApp = null;
     let db = null;
+    let auth = null;
+    let authUnsub = null;
+    let authUser = null;
+    let profile = null;
+    let profileUnsub = null;
+    let usersUnsub = null;
+    let directory = [];
+    let access = "signed-out";
+    let authGen = 0;
     let unsub = null;
     let connectGen = 0;
     let boardKey = "";
@@ -1437,10 +1629,17 @@ service cloud.firestore {
 
     function enterSandbox() {
       connectGen += 1;
+      authGen += 1;
       stopLive();
+      stopProfileWatch();
+      stopDirectory();
+      if (authUnsub) { authUnsub(); authUnsub = null; }
       const previous = firebaseApp;
       firebaseApp = null;
       db = null;
+      auth = null;
+      authUser = null;
+      profile = null;
       if (previous) deleteApp(previous).catch(() => {});
       mode = "sandbox";
       phase = "ready";
@@ -1449,6 +1648,239 @@ service cloud.firestore {
       boardKey = "";
       hideSyncBanner();
       renderFromData();
+      renderSession();
+    }
+
+    function adminEmail() {
+      return (store.get(LS.admin) || "").trim().toLowerCase();
+    }
+    function renderRules() {
+      const node = $("#rules-text");
+      if (node) node.textContent = rulesFor(adminEmail());
+    }
+    function explainAuth(err) {
+      const code = String(err?.code || "");
+      if (code.includes("invalid-email")) return "Enter a valid email.";
+      if (code.includes("email-already-in-use")) return "That email is already registered. Log in.";
+      if (code.includes("weak-password")) return "Use at least 6 characters.";
+      if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "Email or password is incorrect.";
+      if (code.includes("too-many-requests")) return "Too many attempts. Wait and try again.";
+      if (code.includes("operation-not-allowed")) return "Enable Email/Password in Firebase Authentication.";
+      if (code.includes("network")) return "Can't reach Firebase.";
+      return explainFirebaseError(err);
+    }
+    function showAuthTab(which) {
+      const login = which !== "register";
+      $("#login-form").hidden = !login;
+      $("#register-form").hidden = login;
+      $("#tab-login").classList.toggle("is-on", login);
+      $("#tab-register").classList.toggle("is-on", !login);
+      $("#tab-login").setAttribute("aria-selected", login ? "true" : "false");
+      $("#tab-register").setAttribute("aria-selected", login ? "false" : "true");
+      $("#forgot-password").hidden = !login;
+    }
+    function setAccess(next) {
+      access = next;
+      const gate = $("#auth-gate");
+      const forms = $("#auth-forms");
+      const wait = $("#auth-wait");
+      ["header", "#main"].forEach((sel) => {
+        const el = $(sel);
+        if (el) el.toggleAttribute("inert", next !== "ready");
+      });
+      if (next === "ready") {
+        gate.hidden = true;
+        document.body.classList.remove("overflow-hidden");
+      } else {
+        gate.hidden = false;
+        document.body.classList.add("overflow-hidden");
+        const waiting = next === "pending" || next === "rejected";
+        forms.hidden = waiting;
+        wait.hidden = !waiting;
+        if (waiting) {
+          $("#auth-wait-title").textContent = next === "rejected" ? "Access declined" : "Waiting for approval";
+          $("#auth-wait-copy").textContent = authUser?.email || "";
+        }
+      }
+      renderSession();
+      icons();
+    }
+    function renderSession() {
+      const signedIn = !!(authUser && access === "ready");
+      $("#sign-out").hidden = !signedIn;
+      const isAdmin = signedIn && profile?.role === "admin";
+      $("#open-people").hidden = !isAdmin;
+      const pendingN = directory.filter((user) => user.status === "pending").length;
+      const count = $("#people-count");
+      count.hidden = !pendingN;
+      count.textContent = pendingN ? String(pendingN) : "";
+    }
+    function stopProfileWatch() {
+      if (typeof profileUnsub === "function") profileUnsub();
+      profileUnsub = null;
+    }
+    function stopDirectory() {
+      if (typeof usersUnsub === "function") usersUnsub();
+      usersUnsub = null;
+      directory = [];
+    }
+    async function openFirebase(cfg) {
+      if (firebaseApp && auth && db) return;
+      firebaseApp = initializeApp(cfg, "sidekick");
+      db = getFirestore(firebaseApp);
+      auth = getAuth(firebaseApp);
+    }
+    function bindAuth() {
+      if (!auth || authUnsub) return;
+      authUnsub = onAuthStateChanged(auth, handleAuth);
+    }
+    async function ensureProfile(user) {
+      const ref = doc(db, USERS, user.uid);
+      const snap = await getDoc(ref);
+      const email = String(user.email || "").toLowerCase();
+      const isAdmin = !!email && email === adminEmail();
+      if (snap.exists()) {
+        if (isAdmin && snap.data().role !== "admin") {
+          await updateDoc(ref, { role: "admin", status: "approved", email });
+        }
+        return;
+      }
+      const typed = ($("#reg-name").value || "").trim();
+      const fallback = email.includes("@") ? email.split("@")[0] : "Teammate";
+      const name = (typed || user.displayName || myName || fallback).trim().slice(0, 60);
+      await setDoc(ref, {
+        name: name.length >= 2 ? name : fallback.slice(0, 60),
+        email,
+        role: isAdmin ? "admin" : "member",
+        status: isAdmin ? "approved" : "pending",
+        createdAt: serverTimestamp(),
+      });
+    }
+    function watchProfile(uid) {
+      stopProfileWatch();
+      const gen = authGen;
+      profileUnsub = onSnapshot(doc(db, USERS, uid), (snap) => {
+        if (gen !== authGen || !authUser) return;
+        if (!snap.exists()) return;
+        profile = { id: snap.id, ...snap.data() };
+        const ok = profile.status === "approved" || profile.role === "admin";
+        if (ok) {
+          if (profile.name) {
+            myName = profile.name;
+            rememberName(myName, false);
+            $("#field-member").value = myName;
+            $("#settings-name").value = myName;
+          }
+          mode = "live";
+          setAccess("ready");
+          if (profile.role === "admin") watchDirectory();
+          else stopDirectory();
+          startTaskSync();
+          renderIdentity();
+        } else {
+          stopLive();
+          stopDirectory();
+          tasks = [];
+          boardKey = "";
+          setAccess(profile.status === "rejected" ? "rejected" : "pending");
+        }
+      }, (err) => {
+        $("#login-error").textContent = explainAuth(err);
+      });
+    }
+    function watchDirectory() {
+      if (usersUnsub || !db) return;
+      usersUnsub = onSnapshot(collection(db, USERS), (snap) => {
+        directory = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+        directory.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+        renderSession();
+        renderPeople();
+      });
+    }
+    function renderPeople() {
+      const list = $("#people-list");
+      if (!list) return;
+      if (!directory.length) {
+        list.innerHTML = `<p class="hint">No accounts yet.</p>`;
+        return;
+      }
+      list.innerHTML = directory.map((user) => {
+        const pending = user.status === "pending";
+        const actions = pending
+          ? `<div class="people-actions"><button type="button" class="btn btn-primary" data-approve="${esc(user.id)}">Approve</button><button type="button" class="btn btn-ghost" data-reject="${esc(user.id)}">Reject</button></div>`
+          : `<span class="mini-badge ${user.status === "approved" || user.role === "admin" ? "b-done" : "b-blocked"}">${esc(user.role === "admin" ? "Admin" : user.status || "")}</span>`;
+        return `<div class="people-row"><div><strong>${esc(user.name || "Teammate")}</strong><span>${esc(user.email || "")}</span></div>${actions}</div>`;
+      }).join("");
+      icons();
+    }
+    async function setUserStatus(uid, status) {
+      if (!db || uid === authUser?.uid) return;
+      await updateDoc(doc(db, USERS, uid), { status });
+    }
+    async function handleAuth(user) {
+      const gen = ++authGen;
+      authUser = user;
+      if (!user) {
+        stopProfileWatch();
+        stopDirectory();
+        stopLive();
+        profile = null;
+        if (mode === "live") {
+          tasks = [];
+          boardKey = "";
+        }
+        if (access !== "ready" || mode === "live") setAccess("signed-out");
+        else renderSession();
+        return;
+      }
+      try {
+        await ensureProfile(user);
+        if (gen !== authGen) return;
+        watchProfile(user.uid);
+      } catch (err) {
+        if (gen !== authGen) return;
+        const message = explainAuth(err);
+        $("#login-error").textContent = message;
+        $("#reg-error").textContent = message;
+        try { await signOut(auth); } catch { /* ignore */ }
+      }
+    }
+    async function requireFirebase() {
+      const cfg = readConfigRaw();
+      if (!usableConfig(cfg)) {
+        throw Object.assign(new Error("Add the Firebase config in Setup."), { code: "auth/no-config" });
+      }
+      if (!adminEmail()) {
+        throw Object.assign(new Error("Add the admin email in Setup."), { code: "auth/no-admin" });
+      }
+      await openFirebase(cfg);
+      bindAuth();
+      mode = "live";
+      store.set(LS.mode, "live");
+      return cfg;
+    }
+    function startTaskSync() {
+      if (!db || access !== "ready" || mode !== "live" || unsub) return;
+      const gen = connectGen;
+      phase = "connecting";
+      unsub = onSnapshot(
+        collection(db, COLLECTION),
+        (snap) => {
+          if (gen !== connectGen || mode !== "live" || access !== "ready") return;
+          tasks = snap.docs.map(normalizeDoc).filter(Boolean);
+          phase = "ready";
+          connectionError = "";
+          boardKey = "";
+          hideSyncBanner();
+          renderFromData();
+        },
+        (err) => {
+          phase = "error";
+          connectionError = explainFirebaseError(err);
+          renderConnection();
+          showSyncBanner(connectionError);
+        },
+      );
     }
 
     function enterLive(cfg) {
@@ -2242,7 +2674,7 @@ service cloud.firestore {
     }
 
     function syncOverlay() {
-      const locked = ["#settings", "#edit", "#confirm", "#drawer-root"].some((sel) => !$(sel).hidden);
+      const locked = ["#settings", "#edit", "#confirm", "#people", "#drawer-root"].some((sel) => !$(sel).hidden);
       document.body.classList.toggle("overflow-hidden", locked);
       ["header", "#main"].forEach((sel) => {
         const el = $(sel);
@@ -2299,6 +2731,7 @@ service cloud.firestore {
     }
     function closeTop() {
       if (!$("#confirm").hidden) { closeModal("#confirm"); pendingConfirm = null; return; }
+      if (!$("#people").hidden) { closeModal("#people"); return; }
       if (!$("#edit").hidden) { closeModal("#edit"); return; }
       if (!$("#settings").hidden) { closeSettings(); return; }
       if (!$("#drawer-root").hidden) { closeDrawer(); return; }
@@ -2335,6 +2768,7 @@ service cloud.firestore {
     }
     function openSettings() {
       $("#settings-name").value = myName;
+      $("#cfg-admin").value = adminEmail();
       fillConfigForm(readConfigRaw());
       sandboxPref = mode !== "live";
       $("#settings-error").textContent = "";
@@ -2359,12 +2793,16 @@ service cloud.firestore {
       if (typed) rememberName(typed, true);
       const cfg = formConfig();
       if (Object.keys(cfg).length) store.set(LS.config, JSON.stringify(cfg));
+      const admin = $("#cfg-admin").value.trim().toLowerCase();
+      if (admin) store.set(LS.admin, admin);
+      renderRules();
       showSettingsError("");
       if (sandboxPref) {
         store.set(LS.mode, "sandbox");
         enterSandbox();
+        setAccess("ready");
         closeSettings();
-        toast("Sandbox mode is on");
+        toast("Sample data");
         return;
       }
       if (!usableConfig(cfg)) {
@@ -2372,19 +2810,28 @@ service cloud.firestore {
         $("#cfg-apiKey").focus();
         return;
       }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(admin)) {
+        showSettingsError("Enter the admin email.");
+        $("#cfg-admin").focus();
+        return;
+      }
       const save = $("#settings-save");
       save.disabled = true;
       save.textContent = "Connecting…";
       try {
-        await enterLive(cfg);
+        await openFirebase(cfg);
+        bindAuth();
+        mode = "live";
         store.set(LS.mode, "live");
         closeSettings();
-        toast("Live sync is on");
+        if (!auth.currentUser) setAccess("signed-out");
+        toast("Sign in to continue");
       } catch (err) {
         setSandboxToggle(true);
         showSettingsError(explainFirebaseError(err));
       } finally {
         save.disabled = false;
+        save.textContent = sandboxPref ? "Save" : "Connect";
       }
     }
 
@@ -2541,7 +2988,84 @@ service cloud.firestore {
         setSandboxToggle(!sandboxPref);
         showSettingsError("");
       });
-      $("#copy-rules").addEventListener("click", () => copyText(RULES, "Firestore rules copied"));
+      $("#copy-rules").addEventListener("click", () => copyText($("#rules-text").textContent, "Firestore rules copied"));
+      $("#tab-login").addEventListener("click", () => showAuthTab("login"));
+      $("#tab-register").addEventListener("click", () => showAuthTab("register"));
+      $("#auth-setup").addEventListener("click", openSettings);
+      $("#auth-sample").addEventListener("click", () => {
+        store.set(LS.setup, "1");
+        store.set(LS.mode, "sandbox");
+        enterSandbox();
+        setAccess("ready");
+      });
+      $("#login-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        $("#login-error").textContent = "";
+        const button = $("#login-submit");
+        button.disabled = true;
+        try {
+          await requireFirebase();
+          await signInWithEmailAndPassword(auth, $("#login-email").value.trim(), $("#login-password").value);
+        } catch (err) {
+          $("#login-error").textContent = err.code === "auth/no-config" || err.code === "auth/no-admin" ? err.message : explainAuth(err);
+        } finally {
+          button.disabled = false;
+        }
+      });
+      $("#register-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        $("#reg-error").textContent = "";
+        const name = $("#reg-name").value.trim();
+        if (name.length < 2) {
+          $("#reg-error").textContent = "Enter a name.";
+          return;
+        }
+        const button = $("#reg-submit");
+        button.disabled = true;
+        try {
+          await requireFirebase();
+          await createUserWithEmailAndPassword(auth, $("#reg-email").value.trim(), $("#reg-password").value);
+        } catch (err) {
+          $("#reg-error").textContent = err.code === "auth/no-config" || err.code === "auth/no-admin" ? err.message : explainAuth(err);
+        } finally {
+          button.disabled = false;
+        }
+      });
+      $("#forgot-password").addEventListener("click", async () => {
+        $("#login-error").textContent = "";
+        const email = $("#login-email").value.trim();
+        if (!email) {
+          $("#login-error").textContent = "Enter your email.";
+          return;
+        }
+        try {
+          await requireFirebase();
+          await sendPasswordResetEmail(auth, email);
+          toast("Reset email sent");
+        } catch (err) {
+          $("#login-error").textContent = err.code === "auth/no-config" || err.code === "auth/no-admin" ? err.message : explainAuth(err);
+        }
+      });
+      async function leave() {
+        if (auth) {
+          try { await signOut(auth); } catch (err) { toast(explainAuth(err), "error"); return; }
+        }
+        showAuthTab("login");
+        setAccess("signed-out");
+      }
+      $("#sign-out").addEventListener("click", leave);
+      $("#auth-signout").addEventListener("click", leave);
+      $("#open-people").addEventListener("click", () => { renderPeople(); openModal("#people"); });
+      $("#people-list").addEventListener("click", async (event) => {
+        const approve = event.target.closest("[data-approve]");
+        const reject = event.target.closest("[data-reject]");
+        try {
+          if (approve) await setUserStatus(approve.dataset.approve, "approved");
+          else if (reject) await setUserStatus(reject.dataset.reject, "rejected");
+        } catch (err) {
+          toast(explainAuth(err), "error");
+        }
+      });
       $("#settings").addEventListener("keydown", (event) => {
         if (event.key === "Enter" && (event.target.tagName === "INPUT" || event.target.tagName === "SELECT")) {
           event.preventDefault();
@@ -2632,7 +3156,7 @@ service cloud.firestore {
           closeTop();
           return;
         }
-        if (event.key === "/" && !typingTarget(event.target) && $("#drawer-root").hidden && $("#settings").hidden && $("#edit").hidden && $("#confirm").hidden) {
+        if (event.key === "/" && !typingTarget(event.target) && $("#auth-gate").hidden && $("#drawer-root").hidden && $("#settings").hidden && $("#edit").hidden && $("#confirm").hidden && $("#people").hidden) {
           event.preventDefault();
           $("#filter-search").focus();
         }
@@ -2672,10 +3196,16 @@ service cloud.firestore {
       $("#view-cards").setAttribute("aria-pressed", viewMode === "cards" ? "true" : "false");
       $("#view-table").setAttribute("aria-pressed", viewMode === "table" ? "true" : "false");
       bindEvents();
+      renderRules();
       renderFromData();
-      if (!store.get(LS.setup)) openSettings();
-      if (wantLive) {
-        enterLive(cfg).catch((err) => toast(explainFirebaseError(err), "error"));
+      setAccess("signed-out");
+      if (usableConfig(cfg)) {
+        mode = "live";
+        phase = "connecting";
+        tasks = [];
+        openFirebase(cfg).then(() => bindAuth()).catch((err) => {
+          $("#login-error").textContent = explainFirebaseError(err);
+        });
       }
       icons();
     }
