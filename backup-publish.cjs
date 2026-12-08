@@ -139,6 +139,7 @@ async function driveRequest(url, options = {}) {
     ...options,
     headers: {
       Authorization: `Bearer ${driveToken}`,
+      "X-Goog-User-Project": project,
       ...(options.headers || {}),
     },
   });

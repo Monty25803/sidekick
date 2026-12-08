@@ -76,7 +76,7 @@ try {
   Get-ChildItem $root -Directory | Where-Object {
     $_.Name -match '^\d{4}-\d{2}-\d{2}$' -and ([datetime]::ParseExact($_.Name, "yyyy-MM-dd", $null) -lt (Get-Date).Date.AddDays(-30))
   } | Remove-Item -Recurse -Force
-  $driveNote = if ($result.drive -eq "saved") { "and Google Drive" } else { $result.driveError }
+  $driveNote = if ($result.drive -eq "saved") { "Filed in Google Drive." } else { $result.driveError }
   Write-Log "Saved $taskCount tasks and $userCount accounts to $dir. History updated. $driveNote"
   if ($result.drive -ne "saved") { exit 2 }
 } catch {
