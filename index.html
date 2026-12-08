@@ -816,7 +816,10 @@
     }
     .people-row strong { display: block; color: var(--navy); }
     .people-row span { color: #57534e; font-size: 0.82rem; }
-    .people-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
+    .people-actions { display: flex; gap: 0.35rem; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .person-edit { display: grid; gap: 0.55rem; padding: 0.8rem 0; border-bottom: 1px solid #f5f5f4; }
+    .person-edit .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    @media (max-width: 640px) { .person-edit .pair { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation: none !important;
@@ -1319,7 +1322,8 @@ service cloud.firestore {
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
-      <div id="people-list" style="margin-top:0.4rem;"></div>
+      <p class="hint" style="margin:0.7rem 0 0;">Correct a name, email, or access. A new name is written onto that person's tasks.</p>
+      <div id="people-list" style="margin-top:0.2rem;"></div>
     </div>
   </div>
 
@@ -1495,7 +1499,15 @@ service cloud.firestore {
           || (request.auth.token.email == '${email}' && request.resource.data.role == 'admin' && request.resource.data.status == 'approved')
         );
       allow update: if signedIn() && (
-        (isAdmin() && request.resource.data.email == resource.data.email && request.resource.data.role == resource.data.role && request.resource.data.status in ['pending', 'approved', 'rejected'])
+        (isAdmin()
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 2
+          && request.resource.data.name.size() <= 60
+          && request.resource.data.email is string
+          && request.resource.data.email.size() >= 5
+          && request.resource.data.email.size() <= 120
+          && request.resource.data.status in ['pending', 'approved', 'rejected'])
         || (request.auth.uid == userId && request.auth.token.email == '${email}' && request.resource.data.role == 'admin' && request.resource.data.status == 'approved' && request.resource.data.email == resource.data.email)
       );
       allow delete: if false;
@@ -1562,6 +1574,7 @@ service cloud.firestore {
     let profileUnsub = null;
     let usersUnsub = null;
     let directory = [];
+    let peopleEditing = null;
     let backupsUnsub = null;
     let backups = [];
     const backupNotes = {};
@@ -1999,12 +2012,46 @@ service cloud.firestore {
         renderPeople();
       });
     }
-    function personRow(user) {
+    function personRow(user, withEdit) {
       const pending = user.status === "pending";
+      const role = user.role === "admin" ? "Admin" : "Member";
+      const state = user.status === "approved" ? "Approved" : user.status === "rejected" ? "Declined" : "Pending";
+      const edit = withEdit ? `<button type="button" class="btn btn-ghost" data-person-edit="${esc(user.id)}">Edit</button>` : "";
       const actions = pending
-        ? `<div class="people-actions"><button type="button" class="btn btn-primary" data-approve="${esc(user.id)}">Approve</button><button type="button" class="btn btn-ghost" data-reject="${esc(user.id)}">Reject</button></div>`
-        : `<span class="mini-badge ${user.status === "approved" || user.role === "admin" ? "b-done" : "b-blocked"}">${esc(user.role === "admin" ? "Admin" : user.status || "")}</span>`;
-      return `<div class="people-row"><div><strong>${esc(user.name || "Teammate")}</strong><span>${esc(user.email || "")}</span></div>${actions}</div>`;
+        ? `<div class="people-actions"><button type="button" class="btn btn-primary" data-approve="${esc(user.id)}">Approve</button><button type="button" class="btn btn-ghost" data-reject="${esc(user.id)}">Reject</button>${edit}</div>`
+        : `<div class="people-actions"><span class="mini-badge ${user.status === "approved" || user.role === "admin" ? "b-done" : "b-blocked"}">${esc(state)}</span>${edit}</div>`;
+      return `<div class="people-row"><div><strong>${esc(user.name || "Teammate")}</strong><span>${esc(user.email || "")} · ${esc(role)}</span></div>${actions}</div>`;
+    }
+    function personEditor(user) {
+      const self = user.id === authUser?.uid;
+      const status = ["pending", "approved", "rejected"].includes(user.status) ? user.status : "pending";
+      const options = [
+        ["pending", "Pending"],
+        ["approved", "Approved"],
+        ["rejected", "Declined"],
+      ].map(([value, label]) => `<option value="${value}"${value === status ? " selected" : ""}>${label}</option>`).join("");
+      return `<form class="person-edit" data-person-form="${esc(user.id)}">
+        <div class="pair">
+          <div>
+            <label class="lbl" for="person-name-${esc(user.id)}">Name</label>
+            <input class="field" id="person-name-${esc(user.id)}" name="name" maxlength="60" value="${esc(user.name || "")}" required />
+          </div>
+          <div>
+            <label class="lbl" for="person-email-${esc(user.id)}">Email</label>
+            <input class="field" id="person-email-${esc(user.id)}" name="email" type="email" maxlength="120" value="${esc(user.email || "")}" required />
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="person-status-${esc(user.id)}">Access</label>
+          <select class="field" id="person-status-${esc(user.id)}" name="status"${self ? " disabled" : ""}>${options}</select>
+        </div>
+        <p class="hint" style="margin:0;">A new name replaces their name on existing tasks. They still sign in with the email already on the login account.</p>
+        <p class="form-error" role="alert"></p>
+        <div class="people-actions">
+          <button type="button" class="btn btn-ghost" data-person-cancel>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>`;
     }
     function renderApprovals() {
       const panel = $("#approvals");
@@ -2018,7 +2065,7 @@ service cloud.firestore {
       count.hidden = pending.length === 0;
       count.textContent = pending.length ? String(pending.length) : "";
       $("#approval-list").innerHTML = pending.length
-        ? pending.map(personRow).join("")
+        ? pending.map((user) => personRow(user)).join("")
         : `<p class="hint" style="margin:0.7rem 0 0;">No one is waiting.</p>`;
     }
     function watchBackups() {
@@ -2173,13 +2220,67 @@ service cloud.firestore {
     function renderPeople() {
       const list = $("#people-list");
       if (!list) return;
+      if (peopleEditing && list.querySelector("[data-person-form]")) return;
       if (!directory.length) {
         list.innerHTML = `<p class="hint">No accounts yet.</p>`;
       } else {
-        list.innerHTML = directory.map(personRow).join("");
+        list.innerHTML = directory.map((user) => peopleEditing === user.id ? personEditor(user) : personRow(user, true)).join("");
       }
       renderApprovals();
       icons();
+    }
+    async function savePerson(event) {
+      event.preventDefault();
+      if (!viewerIsAdmin() || !db) return;
+      const form = event.target.closest("[data-person-form]");
+      if (!form) return;
+      const uid = form.dataset.personForm;
+      const user = directory.find((item) => item.id === uid);
+      const error = form.querySelector(".form-error");
+      if (!user) return;
+      const name = form.querySelector("[name=name]").value.trim();
+      const email = form.querySelector("[name=email]").value.trim().toLowerCase();
+      const statusField = form.querySelector("[name=status]");
+      const status = statusField.disabled ? (user.status || "approved") : statusField.value;
+      if (name.length < 2) {
+        error.textContent = "Use at least 2 letters in the name.";
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        error.textContent = "Enter a valid email.";
+        return;
+      }
+      if (!["pending", "approved", "rejected"].includes(status)) return;
+      const button = form.querySelector("[type=submit]");
+      button.disabled = true;
+      try {
+        await updateDoc(doc(db, USERS, uid), { name, email, status });
+        if (user.name && user.name !== name) {
+          const renamed = tasks.filter((task) => task.teamMember === user.name);
+          let batch = writeBatch(db);
+          let pending = 0;
+          for (const task of renamed) {
+            batch.update(doc(db, COLLECTION, task.id), { teamMember: name, updatedAt: serverTimestamp() });
+            pending += 1;
+            if (pending === 400) {
+              await batch.commit();
+              batch = writeBatch(db);
+              pending = 0;
+            }
+          }
+          if (pending) await batch.commit();
+        }
+        if (uid === authUser?.uid) {
+          myName = name;
+          rememberName(name, true);
+        }
+        peopleEditing = null;
+        renderPeople();
+        toast(email !== String(user.email || "").toLowerCase() ? "Account updated. Sign-in still uses the previous email." : "Account updated");
+      } catch (err) {
+        error.textContent = explainFirebaseError(err);
+        button.disabled = false;
+      }
     }
     async function setUserStatus(uid, status) {
       if (!db || uid === authUser?.uid) return;
@@ -3449,7 +3550,24 @@ service cloud.firestore {
           toast(explainAuth(err), "error");
         }
       }
-      $("#people-list").addEventListener("click", onPeopleClick);
+      $("#people-list").addEventListener("click", (event) => {
+        const edit = event.target.closest("[data-person-edit]");
+        const cancel = event.target.closest("[data-person-cancel]");
+        if (!viewerIsAdmin()) return;
+        if (edit) {
+          peopleEditing = edit.dataset.personEdit;
+          $("#people-list").querySelector("[data-person-form]")?.remove();
+          renderPeople();
+          return;
+        }
+        if (cancel) {
+          peopleEditing = null;
+          renderPeople();
+          return;
+        }
+        onPeopleClick(event);
+      });
+      $("#people-list").addEventListener("submit", savePerson);
       $("#approval-list").addEventListener("click", onPeopleClick);
       $("#backup-now").addEventListener("click", saveBackupNow);
       $("#backup-list").addEventListener("click", (event) => {
@@ -3521,7 +3639,7 @@ service cloud.firestore {
           if (name === "settings") closeSettings();
           else if (name === "edit") closeModal("#edit");
           else if (name === "confirm") { pendingConfirm = null; closeModal("#confirm"); }
-          else if (name === "people") closeModal("#people");
+          else if (name === "people") { peopleEditing = null; closeModal("#people"); }
           else if (name === "drawer") closeDrawer();
           return;
         }

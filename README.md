@@ -42,7 +42,7 @@ flowchart LR
 5. Stay on **Waiting for approval** until an admin approves you.
 6. Sign in again after you are approved.
 
-The name you register is your name on every task. It cannot be changed later, so type the name the team should see.
+The name you register is your name on every task. Only an admin can correct it later, so type the name the team should see.
 
 Forgot the password? On the login screen, choose **Forgot password**. A reset mail goes to that email.
 
@@ -135,6 +135,15 @@ The admin account is the only login that sees **Approvals**, **People**, **Setti
 
 An approved person can sign in and log work. A rejected person stays out.
 
+### Correct an account
+
+1. Choose **People**.
+2. Choose **Edit** on that person.
+3. Change the name, the email stored on the account, or access (Pending, Approved, Declined).
+4. Choose **Save**.
+
+A new name is written onto that person's existing tasks. They still sign in with the email on their login account.
+
 ### Correct a task
 
 Edit and delete are on your login only.
@@ -180,7 +189,7 @@ Local folders older than 30 days are removed. Drive files and the on-screen hist
 | Change status on their own open tasks | Yes | Yes, on any open task |
 | Change a Completed status | No | No |
 | Edit or delete a task | No | Yes |
-| Change their registered name | No | No |
+| Change a registered name or account email | No | Yes, from People |
 | Approvals, People, Settings, Backups | Hidden | Shown |
 | Monthly report | Yes | Yes |
 

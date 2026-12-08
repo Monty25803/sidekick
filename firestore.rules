@@ -26,7 +26,15 @@ service cloud.firestore {
           || (request.auth.token.email == 'deviprasan25803@gmail.com' && request.resource.data.role == 'admin' && request.resource.data.status == 'approved')
         );
       allow update: if signedIn() && (
-        (isAdmin() && request.resource.data.email == resource.data.email && request.resource.data.role == resource.data.role && request.resource.data.status in ['pending', 'approved', 'rejected'])
+        (isAdmin()
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 2
+          && request.resource.data.name.size() <= 60
+          && request.resource.data.email is string
+          && request.resource.data.email.size() >= 5
+          && request.resource.data.email.size() <= 120
+          && request.resource.data.status in ['pending', 'approved', 'rejected'])
         || (request.auth.uid == userId && request.auth.token.email == 'deviprasan25803@gmail.com' && request.resource.data.role == 'admin' && request.resource.data.status == 'approved' && request.resource.data.email == resource.data.email)
       );
       allow delete: if false;
