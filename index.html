@@ -672,12 +672,28 @@
       box-shadow: 0 24px 70px rgba(30, 27, 75, 0.16);
     }
     .auth-aside {
-      background: var(--navy);
+      background:
+        radial-gradient(280px 220px at 100% 0%, rgba(245, 158, 11, 0.42), transparent 62%),
+        radial-gradient(260px 220px at 0% 100%, rgba(13, 148, 136, 0.38), transparent 60%),
+        radial-gradient(180px 160px at 72% 46%, rgba(251, 113, 133, 0.16), transparent 70%),
+        linear-gradient(165deg, #3730a3 0%, #1e1b4b 52%, #15133a 100%);
       color: white;
-      padding: 2.4rem 2rem;
+      padding: 2rem 1.7rem 1.5rem;
       display: flex;
-      align-items: flex-end;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.4rem;
       position: relative;
+      overflow: hidden;
+    }
+    .auth-aside::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.2px);
+      background-size: 18px 18px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 78%);
+      pointer-events: none;
     }
     .auth-aside::after {
       content: "";
@@ -687,6 +703,55 @@
       bottom: 0;
       height: 4px;
       background: linear-gradient(90deg, #f59e0b, #fb7185, #2dd4bf);
+    }
+    .auth-aside > * { position: relative; z-index: 1; }
+    .auth-story { max-width: 18rem; }
+    .auth-kicker-light {
+      margin: 0 0 0.7rem;
+      color: #fcd34d;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .auth-quote {
+      margin: 0;
+      font-size: 1.55rem;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .auth-lead {
+      margin: 0.7rem 0 0;
+      color: #e0e7ff;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+    .auth-points {
+      list-style: none;
+      margin: 1.1rem 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .auth-points li {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: #eef2ff;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .auth-points li::before {
+      content: "";
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 999px;
+      background: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+      flex: none;
     }
     .auth-card {
       width: auto;
@@ -728,7 +793,10 @@
     @media (max-width: 760px) {
       .auth-gate { padding: 0.75rem; align-items: start; }
       .auth-shell { grid-template-columns: 1fr; min-height: 0; }
-      .auth-aside { padding: 1.25rem 1.15rem; align-items: center; }
+      .auth-aside { padding: 1.15rem; }
+      .auth-story { max-width: none; }
+      .auth-quote { font-size: 1.2rem; }
+      .auth-lead, .auth-points { display: none; }
       .auth-card { padding: 1.35rem 1.15rem 1.2rem; }
     }
     .people-row {
@@ -758,6 +826,16 @@
   <div id="auth-gate" class="auth-gate" hidden>
     <div class="auth-shell">
       <aside class="auth-aside">
+        <div class="auth-story">
+          <p class="auth-kicker-light">For the team</p>
+          <p class="auth-quote">Your day, written down, lifts everyone.</p>
+          <p class="auth-lead">A few honest lines turn a busy week into something the whole team can see.</p>
+          <ul class="auth-points">
+            <li>What you shipped</li>
+            <li>What needs a hand</li>
+            <li>What the month added up to</li>
+          </ul>
+        </div>
         <div class="auth-brand">
           <svg class="auth-mark" viewBox="0 0 80 80" aria-hidden="true">
             <rect width="80" height="80" rx="18" fill="#312E81" />
