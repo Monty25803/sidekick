@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1E1B4B" />
+  <meta name="description" content="Sidekick is a friendly team work tracker. Log what you're working on and pull a clean monthly report." />
+  <title>Sidekick — Your Team's Work Companion</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E1B4B'/%3E%3Crect x='18' y='14' width='28' height='22' rx='11' fill='%23FBBF24'/%3E%3Crect x='22' y='18' width='20' height='14' rx='7' fill='%23FFF7ED'/%3E%3Ccircle cx='28' cy='25' r='2' fill='%231E1B4B'/%3E%3Ccircle cx='36' cy='25' r='2' fill='%231E1B4B'/%3E%3Cpath d='M28 29c1.2 1.4 2.4 2 4 2s2.8-.6 4-2' stroke='%231E1B4B' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='46' r='8' fill='%23F59E0B'/%3E%3Ccircle cx='32' cy='46' r='4.2' fill='%230D9488'/%3E%3Cpath d='M30 46.1l1.4 1.4 2.8-3' stroke='white' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #1e1b4b;
+      --indigo: #312e81;
+      --amber: #f59e0b;
+      --teal: #0d9488;
+      --coral: #fb7185;
+      --sand: #f6f4ef;
+      --ink: #1c1917;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1000px 480px at -10% -20%, rgba(245, 158, 11, 0.18), transparent 55%),
+        radial-gradient(900px 440px at 110% -10%, rgba(13, 148, 136, 0.14), transparent 50%),
+        var(--sand);
+    }
+    ::selection { background: #fde68a; color: var(--navy); }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    button, input, select, textarea { font: inherit; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; color: var(--indigo); }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--navy);
+      color: white;
+    }
+    .header-inner {
+      max-width: 80rem;
+      margin: 0 auto;
+      padding: 0.8rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; margin-right: auto; min-width: 0; }
+    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .brand p { margin: 0.22rem 0 0; font-size: 0.75rem; color: #c7d2fe; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+    .brand-bar { height: 3px; background: linear-gradient(90deg, #f59e0b, #fb7185, #2dd4bf); }
+    .logo-mark {
+      width: 52px;
+      height: 52px;
+      display: block;
+      border-radius: 16px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+      animation: floaty 4.8s ease-in-out infinite;
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .who-wrap { position: relative; }
+    .who-btn, .conn-pill, .icon-btn, .btn, .view-btn, .tab, .switch {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .who-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      max-width: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.84rem;
+    }
+    .who-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .who-btn strong {
+      max-width: 9rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+      vertical-align: bottom;
+    }
+    .who-change { color: #fcd34d; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+    .name-pop {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.5rem);
+      width: 18rem;
+      background: white;
+      color: var(--ink);
+      border-radius: 1rem;
+      padding: 0.9rem;
+      box-shadow: 0 16px 50px rgba(30, 27, 75, 0.22);
+      z-index: 35;
+    }
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border-radius: 999px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .conn-dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: currentColor; position: relative; flex: none; }
+    .is-sandbox { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .is-live { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .is-wait { background: rgba(255, 255, 255, 0.1); color: #e0e7ff; }
+    .is-error { background: rgba(251, 113, 133, 0.18); color: #fecdd3; }
+    .is-live .conn-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: 0.45;
+      animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes ping {
+      75%, 100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    .icon-btn {
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #57534e;
+    }
+    .icon-btn svg, .btn svg, .view-btn svg, .who-btn svg, .stat-icon svg { width: 1.05rem; height: 1.05rem; flex: none; }
+    .icon-btn:hover { background: #f5f5f4; color: var(--navy); }
+    .icon-btn.danger:hover { background: #fff1f2; color: #be123c; }
+    .icon-btn.light { color: white; background: rgba(255, 255, 255, 0.08); }
+    .icon-btn.light:hover { background: rgba(255, 255, 255, 0.16); color: white; }
+
+    .wrap { max-width: 80rem; margin: 0 auto; padding: 1.15rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .panel {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(231, 229, 228, 0.95);
+      border-radius: 1.35rem;
+      box-shadow: 0 1px 2px rgba(30, 27, 75, 0.04), 0 12px 32px rgba(30, 27, 75, 0.05);
+      padding: 1rem 1.05rem 1.1rem;
+    }
+    .section-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+    .hint { color: #57534e; font-size: 0.88rem; line-height: 1.45; }
+    .tiny { color: #57534e; font-size: 0.78rem; line-height: 1.4; }
+    .form-error { min-height: 1.15rem; margin: 0.35rem 0 0; color: #be123c; font-size: 0.84rem; font-weight: 700; }
+
+    .stat-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 1100px) {
+      .stat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    .stat-card {
+      text-align: left;
+      background: white;
+      border-radius: 1.15rem;
+      padding: 0.9rem 1rem 0.85rem;
+      border: 1px solid rgba(231, 229, 228, 0.95);
+      box-shadow: 0 1px 2px rgba(30, 27, 75, 0.04), 0 10px 24px rgba(30, 27, 75, 0.05);
+      color: inherit;
+      cursor: pointer;
+    }
+    .stat-card:hover { border-color: #c7d2fe; }
+    .stat-card[aria-pressed="true"] {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(49, 46, 129, 0.16);
+    }
+    .stat-icon {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tone-indigo { background: #eef2ff; color: #312e81; }
+    .tone-teal { background: #ccfbf1; color: #0f766e; }
+    .tone-amber { background: #fef3c7; color: #b45309; }
+    .tone-coral { background: #ffe4e6; color: #be123c; }
+    .tone-violet { background: #ede9fe; color: #6d28d9; }
+    .stat-n { margin: 0.55rem 0 0; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; color: var(--navy); line-height: 1; }
+    .stat-label { display: block; margin-top: 0.28rem; font-size: 0.8rem; font-weight: 700; color: #57534e; }
+
+    .form-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      text-align: left;
+      color: inherit;
+      padding: 0.15rem 0.1rem 0.75rem;
+    }
+    .form-toggle svg { transition: transform 160ms ease; flex: none; }
+    .form-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
+    .grid-4, .grid-2 { display: grid; gap: 0.75rem; }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .lbl { display: block; margin-bottom: 0.3rem; font-size: 0.75rem; font-weight: 800; color: #44403c; }
+    .field, .field-area {
+      width: 100%;
+      border-radius: 0.85rem;
+      border: 1px solid #e7e5e4;
+      background: #fff;
+      color: var(--ink);
+      padding: 0.62rem 0.75rem;
+      font-size: 0.92rem;
+      box-shadow: 0 1px 1px rgba(28, 25, 23, 0.03);
+    }
+    .field-area { min-height: 5.4rem; resize: vertical; line-height: 1.45; }
+    .field.search { padding-left: 2.4rem; }
+    .field.is-invalid, .field-area.is-invalid {
+      border-color: #e11d48;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15);
+    }
+    .form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.75rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      border-radius: 999px;
+      padding: 0.62rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+      line-height: 1.15;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: white; }
+    .btn-primary:hover:not(:disabled) { background: var(--indigo); }
+    .btn-amber { background: var(--amber); color: var(--navy); }
+    .btn-amber:hover:not(:disabled) { background: #d97706; color: white; }
+    .btn-soft { background: white; color: var(--navy); border-color: #e7e5e4; }
+    .btn-soft:hover:not(:disabled) { border-color: #c7d2fe; background: #f8f7ff; }
+    .btn-ghost { background: transparent; color: #44403c; }
+    .btn-ghost:hover:not(:disabled) { background: #f5f5f4; }
+    .btn-danger { background: #e11d48; color: white; }
+    .btn-danger:hover:not(:disabled) { background: #be123c; }
+    .btn-block { width: 100%; white-space: normal; text-align: center; }
+    .count-pill {
+      display: inline-flex;
+      min-width: 1.4rem;
+      justify-content: center;
+      border-radius: 999px;
+      background: rgba(30, 27, 75, 0.12);
+      padding: 0.05rem 0.4rem;
+      font-size: 0.75rem;
+    }
+    .btn-amber .count-pill { background: rgba(30, 27, 75, 0.12); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.8rem; }
+    .search-wrap { position: relative; flex: 1 1 16rem; }
+    .search-wrap > svg, .search-wrap > i {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      width: 1rem;
+      height: 1rem;
+      transform: translateY(-50%);
+      color: #a8a29e;
+      pointer-events: none;
+    }
+    #result-count { margin-left: auto; font-size: 0.82rem; font-weight: 800; color: #57534e; }
+    .view-toggle { display: inline-flex; background: #f5f5f4; border-radius: 999px; padding: 0.18rem; }
+    .view-btn {
+      border-radius: 999px;
+      padding: 0.38rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #57534e;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .view-btn[aria-pressed="true"] { background: white; color: var(--navy); box-shadow: 0 1px 3px rgba(30, 27, 75, 0.12); }
+
+    .cards { display: grid; gap: 0.8rem; }
+    @media (min-width: 760px) { .cards { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1200px) { .cards { grid-template-columns: 1fr 1fr 1fr; } }
+    .task-card {
+      position: relative;
+      overflow: hidden;
+      background: white;
+      border-radius: 1.15rem;
+      border: 1px solid rgba(231, 229, 228, 0.95);
+      box-shadow: 0 1px 2px rgba(30, 27, 75, 0.04), 0 10px 24px rgba(30, 27, 75, 0.05);
+      padding: 0.95rem 1rem 0.85rem 1.15rem;
+    }
+    .stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
+    .stripe-progress { background: #f59e0b; }
+    .stripe-done { background: #0d9488; }
+    .stripe-blocked { background: #fb7185; }
+    .stripe-review { background: #8b5cf6; }
+    .avatar {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      flex: none;
+    }
+    .avatar.sm { width: 1.7rem; height: 1.7rem; font-size: 0.65rem; }
+    .who-line { display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-weight: 800; color: #1c1917; }
+    .you-pill {
+      display: inline-flex;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.1rem 0.38rem;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #312e81;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.12rem 0.5rem;
+    }
+    .ticket {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #0f766e;
+      background: #f0fdfa;
+      border-radius: 999px;
+      padding: 0.12rem 0.45rem;
+    }
+    .desc { margin: 0.55rem 0 0; font-size: 0.92rem; line-height: 1.45; color: #292524; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .card-top, .card-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
+    .card-foot { align-items: center; margin-top: 0.75rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.7rem; }
+    .status-select {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.35rem 1.7rem 0.35rem 0.7rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      max-width: 11.2rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2378716c' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.45rem center;
+      background-size: 12px;
+      cursor: pointer;
+    }
+    .st-progress { background-color: #fffbeb; color: #78350f; border-color: #fde68a; }
+    .st-done { background-color: #f0fdfa; color: #115e59; border-color: #99f6e4; }
+    .st-blocked { background-color: #fff1f2; color: #9f1239; border-color: #fecdd3; }
+    .st-review { background-color: #f5f3ff; color: #5b21b6; border-color: #ddd6fe; }
+
+    .table-wrap { overflow-x: auto; margin: 0 -0.2rem; }
+    table.tasks { width: 100%; min-width: 980px; border-collapse: collapse; font-size: 0.88rem; }
+    table.tasks th {
+      text-align: left;
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #57534e;
+      padding: 0.45rem 0.55rem 0.6rem;
+      border-bottom: 1px solid #e7e5e4;
+      white-space: nowrap;
+    }
+    table.tasks td { padding: 0.7rem 0.55rem; border-bottom: 1px solid #f5f5f4; vertical-align: top; }
+    table.tasks tbody tr:hover td { background: #fafaf9; }
+    .clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .row-actions { display: flex; gap: 0.1rem; }
+
+    .empty { text-align: center; padding: 1.6rem 0.8rem 1.8rem; }
+    .empty h3 { margin: 0.4rem 0 0; font-size: 1.12rem; font-weight: 800; color: var(--navy); }
+    .empty p { margin: 0.35rem auto 0.9rem; max-width: 28rem; }
+    .empty-robot { width: 7.25rem; height: 7.25rem; filter: drop-shadow(0 16px 24px rgba(30, 27, 75, 0.18)); }
+    .skel {
+      height: 8.5rem;
+      border-radius: 1.15rem;
+      background: linear-gradient(90deg, #f5f5f4 25%, #e7e5e4 37%, #f5f5f4 63%);
+      background-size: 400% 100%;
+      animation: shimmer 1.2s ease infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+    @keyframes flashIn {
+      0% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.75); }
+      100% { box-shadow: 0 1px 2px rgba(30, 27, 75, 0.04), 0 10px 24px rgba(30, 27, 75, 0.05); }
+    }
+    .flash { animation: flashIn 1.3s ease; }
+    @keyframes rowFlash { 0% { background: #fef3c7; } 100% { background: transparent; } }
+    tr.flash td { animation: rowFlash 1.3s ease; }
+
+    .sync-banner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff1f2;
+      color: #9f1239;
+      border: 1px solid #fecdd3;
+      border-radius: 1rem;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .sync-banner p { margin: 0; }
+
+    .drawer-root { position: fixed; inset: 0; z-index: 40; }
+    .drawer-backdrop { position: absolute; inset: 0; background: rgba(30, 27, 75, 0.42); opacity: 0; transition: opacity 200ms ease; }
+    .drawer-root.is-open .drawer-backdrop { opacity: 1; }
+    .drawer-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: min(100%, 34rem);
+      background: #fffdfb;
+      box-shadow: -16px 0 50px rgba(30, 27, 75, 0.18);
+      transform: translateX(104%);
+      transition: transform 220ms ease;
+      overflow: auto;
+    }
+    .drawer-root.is-open .drawer-panel { transform: none; }
+    .drawer-hero {
+      background: var(--navy);
+      color: white;
+      padding: 1.05rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.8rem;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .eyebrow { margin: 0; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: #fcd34d; font-weight: 800; }
+    .drawer-hero h2 { margin: 0.2rem 0 0; font-size: 1.35rem; letter-spacing: -0.03em; }
+    .drawer-body { padding: 1rem 1.05rem 1.6rem; display: flex; flex-direction: column; gap: 0.8rem; }
+    .stack { display: flex; flex-direction: column; gap: 0.45rem; }
+    .report-kpis { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .report-kpis span {
+      background: white;
+      border: 1px solid #e7e5e4;
+      border-radius: 999px;
+      padding: 0.28rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #44403c;
+    }
+    .report-kpis strong { color: var(--navy); }
+    .filter-note { background: #fffbeb; color: #92400e; border-radius: 0.85rem; padding: 0.65rem 0.75rem; font-size: 0.82rem; font-weight: 700; }
+    .tabs { display: flex; gap: 0.3rem; background: #f5f5f4; border-radius: 999px; padding: 0.2rem; width: fit-content; }
+    .tab { border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 800; color: #57534e; }
+    .tab.is-on { background: var(--navy); color: white; }
+    .report-doc h3 { margin: 0; font-size: 1.02rem; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+    .report-doc h4 { margin: 1rem 0 0.25rem; font-size: 0.95rem; font-weight: 800; color: var(--navy); }
+    .report-doc ul { margin: 0; padding: 0; list-style: none; }
+    .report-doc li { margin: 0.45rem 0; font-size: 0.88rem; line-height: 1.45; }
+    .mini-badge { display: inline-block; border-radius: 999px; padding: 0.05rem 0.42rem; font-size: 0.66rem; font-weight: 800; }
+    .b-done { background: #ccfbf1; color: #115e59; }
+    .b-progress { background: #fef3c7; color: #92400e; }
+    .b-blocked { background: #ffe4e6; color: #9f1239; }
+    .b-review { background: #ede9fe; color: #5b21b6; }
+    .letter, .mono-preview {
+      white-space: pre-wrap;
+      background: white;
+      border: 1px solid #e7e5e4;
+      border-radius: 1rem;
+      padding: 0.9rem;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #292524;
+      overflow: auto;
+      max-height: 28rem;
+    }
+    .mono-preview { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; }
+
+    .modal-root {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+    .modal-root.is-open { opacity: 1; }
+    #confirm { z-index: 60; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(30, 27, 75, 0.48); backdrop-filter: blur(3px); }
+    .modal-card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 44rem);
+      max-height: min(92vh, 900px);
+      overflow: auto;
+      background: white;
+      border-radius: 1.4rem;
+      padding: 1.2rem 1.2rem 1.1rem;
+      box-shadow: 0 24px 80px rgba(30, 27, 75, 0.28);
+      transform: translateY(8px);
+      transition: transform 160ms ease;
+    }
+    .modal-root.is-open .modal-card { transform: none; }
+    .modal-card.narrow { width: min(100%, 28rem); }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; }
+    .modal-head h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.03em; color: var(--navy); }
+    .switch {
+      width: 2.75rem;
+      height: 1.6rem;
+      border-radius: 999px;
+      background: #d6d3d1;
+      position: relative;
+      flex: none;
+    }
+    .switch.is-on { background: #f59e0b; }
+    .switch span {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 999px;
+      background: white;
+      transition: transform 160ms ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .switch.is-on span { transform: translateX(1.15rem); }
+    .mode-row { display: flex; gap: 0.8rem; align-items: flex-start; background: #fffbeb; border-radius: 1rem; padding: 0.8rem; }
+    .rules {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      background: var(--navy);
+      color: #e0e7ff;
+      border-radius: 0.9rem;
+      padding: 0.8rem;
+      overflow: auto;
+      white-space: pre;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-top: 0.9rem;
+      position: sticky;
+      bottom: -1.15rem;
+      background: white;
+      padding: 0.75rem 0 0.15rem;
+      border-top: 1px solid #f5f5f4;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 70;
+      left: 50%;
+      bottom: 1.15rem;
+      transform: translateX(-50%) translateY(0.5rem);
+      background: var(--navy);
+      color: white;
+      padding: 0.7rem 1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(30, 27, 75, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+      max-width: min(92vw, 38rem);
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.is-error { background: #9f1239; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+    .skip {
+      position: absolute;
+      left: 0.6rem;
+      top: 0.6rem;
+      background: white;
+      color: var(--navy);
+      padding: 0.4rem 0.7rem;
+      border-radius: 0.6rem;
+      z-index: 80;
+      transform: translateY(-150%);
+    }
+    .skip:focus { transform: none; }
+    @media (max-width: 420px) {
+      .conn-pill { white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="boot-error" hidden style="margin:1rem;padding:1rem 1.1rem;border-radius:1rem;background:#1E1B4B;color:white;font-family:sans-serif;max-width:40rem;">
+    <strong style="display:block;font-size:1.05rem;">Sidekick couldn’t finish loading.</strong>
+    <p style="margin:0.45rem 0 0;line-height:1.45;">Check the connection and refresh.</p>
+  </div>
+  <a class="skip" href="#board">Skip to tasks</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg id="brand-mark" class="logo-mark" viewBox="0 0 80 80" aria-hidden="true">
+          <defs>
+            <linearGradient id="logo-head" x1="22" y1="16" x2="58" y2="46" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FDE68A" />
+              <stop offset="1" stop-color="#F59E0B" />
+            </linearGradient>
+            <linearGradient id="logo-body" x1="26" y1="44" x2="56" y2="74" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FBBF24" />
+              <stop offset="1" stop-color="#F59E0B" />
+            </linearGradient>
+          </defs>
+          <rect width="80" height="80" rx="18" fill="#1E1B4B" />
+          <ellipse cx="40" cy="70" rx="14" ry="2.4" fill="#000" opacity="0.22" />
+          <line x1="33" y1="20" x2="29.5" y2="11" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="47" y1="20" x2="50.5" y2="11" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="28.6" cy="9.6" r="2.5" fill="#FB923C" />
+          <circle cx="51.4" cy="9.6" r="2.5" fill="#FB923C" />
+          <rect x="15" y="26" width="8" height="12" rx="4" fill="#0D9488" />
+          <rect x="57" y="26" width="8" height="12" rx="4" fill="#0D9488" />
+          <rect x="22" y="16" width="36" height="28" rx="14" fill="url(#logo-head)" />
+          <rect x="27.5" y="21" width="25" height="18" rx="9" fill="#FFF7ED" />
+          <circle cx="35" cy="29" r="2.35" fill="#1E1B4B" />
+          <circle cx="45" cy="29" r="2.35" fill="#1E1B4B" />
+          <circle cx="35.8" cy="28.2" r="0.7" fill="#fff" />
+          <circle cx="45.8" cy="28.2" r="0.7" fill="#fff" />
+          <path d="M36 34.2c1.1 1.5 2.3 2.2 4 2.2s2.9-.7 4-2.2" stroke="#1E1B4B" stroke-width="1.5" stroke-linecap="round" fill="none" />
+          <circle cx="31.2" cy="33.2" r="1.35" fill="#FB7185" />
+          <circle cx="48.8" cy="33.2" r="1.35" fill="#FB7185" />
+          <path d="M40 43c-8 1.2-14 6.5-12.2 14.2C29.5 64.5 34 70 40 71.2 46 70 50.5 64.5 52.2 57.2 54 49.5 48 44.2 40 43z" fill="url(#logo-body)" />
+          <path d="M27 52c-5 1.5-8 5.5-8.2 9" stroke="#FBBF24" stroke-width="5" stroke-linecap="round" />
+          <circle cx="18.2" cy="62.2" r="3" fill="#F59E0B" />
+          <path d="M53 50c6-1 11-6 13.2-11" stroke="#FBBF24" stroke-width="5" stroke-linecap="round" />
+          <circle cx="67" cy="37.2" r="3.1" fill="#F59E0B" />
+          <circle cx="40" cy="58.5" r="7.1" fill="#0D9488" />
+          <path d="M36.6 58.6l2.5 2.5 4.8-5.1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <h1>Sidekick</h1>
+          <p>Your Team's Work Companion</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="who-wrap" id="who-wrap">
+          <button type="button" class="who-btn" id="who-btn" aria-haspopup="dialog">
+            <i data-lucide="user-round" class="h-4 w-4"></i>
+            <span id="who-prefix">Logging as:</span>
+            <strong id="who-name">Add your name</strong>
+            <span class="who-change" id="who-change" hidden>Change</span>
+          </button>
+          <div class="name-pop" id="name-pop" hidden role="dialog" aria-label="Your name">
+            <label class="lbl" for="name-input">My name</label>
+            <input class="field" id="name-input" maxlength="60" autocomplete="name" placeholder="Your name" style="margin-bottom:0.6rem;" />
+            <div style="display:flex;justify-content:flex-end;gap:0.4rem;">
+              <button type="button" class="btn btn-ghost" id="name-cancel">Cancel</button>
+              <button type="button" class="btn btn-primary" id="name-save">Save</button>
+            </div>
+          </div>
+        </div>
+        <div class="conn-pill is-sandbox" id="conn-pill" role="status">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="conn-label">Sandbox / Offline Mode</span>
+        </div>
+        <button type="button" class="btn btn-amber" id="open-report">
+          <i data-lucide="file-text" class="h-4 w-4"></i>
+          <span>Monthly report</span>
+          <span class="count-pill" id="report-count">0</span>
+        </button>
+        <button type="button" class="icon-btn light" id="open-settings" aria-label="Open settings">
+          <i data-lucide="settings" class="h-5 w-5"></i>
+        </button>
+      </div>
+    </div>
+    <div class="brand-bar"></div>
+  </header>
+
+  <main class="wrap" id="main">
+    <div class="sync-banner" id="sync-banner" hidden>
+      <p id="sync-banner-text"></p>
+      <button type="button" class="btn btn-soft" id="sync-banner-settings">Open settings</button>
+    </div>
+
+    <section aria-label="Task totals">
+      <div class="stat-grid" id="stats">
+        <button type="button" class="stat-card" data-stat="__active" aria-pressed="false">
+          <span class="stat-icon tone-indigo"><i data-lucide="layers" class="h-4 w-4"></i></span>
+          <p class="stat-n" id="n-active">0</p>
+          <span class="stat-label">Total Active Tasks</span>
+        </button>
+        <button type="button" class="stat-card" data-stat="Completed" aria-pressed="false">
+          <span class="stat-icon tone-teal"><i data-lucide="check-circle-2" class="h-4 w-4"></i></span>
+          <p class="stat-n" id="n-completed">0</p>
+          <span class="stat-label">Completed Tasks</span>
+        </button>
+        <button type="button" class="stat-card" data-stat="In Progress" aria-pressed="false">
+          <span class="stat-icon tone-amber"><i data-lucide="timer" class="h-4 w-4"></i></span>
+          <p class="stat-n" id="n-progress">0</p>
+          <span class="stat-label">In Progress</span>
+        </button>
+        <button type="button" class="stat-card" data-stat="Blocked" aria-pressed="false">
+          <span class="stat-icon tone-coral"><i data-lucide="octagon-alert" class="h-4 w-4"></i></span>
+          <p class="stat-n" id="n-blocked">0</p>
+          <span class="stat-label">Blocked</span>
+        </button>
+        <button type="button" class="stat-card" data-stat="Pending Review" aria-pressed="false">
+          <span class="stat-icon tone-violet"><i data-lucide="eye" class="h-4 w-4"></i></span>
+          <p class="stat-n" id="n-review">0</p>
+          <span class="stat-label">Pending Review</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="form-heading">
+      <button type="button" class="form-toggle" id="form-toggle" aria-expanded="true" aria-controls="form-body">
+        <span class="section-title" id="form-heading">Log work</span>
+        <i data-lucide="chevron-down" class="h-5 w-5"></i>
+      </button>
+      <div id="form-body">
+        <form id="task-form">
+          <div class="grid-4">
+            <div>
+              <label class="lbl" for="field-date">Date</label>
+              <input class="field" type="date" id="field-date" required />
+            </div>
+            <div>
+              <label class="lbl" for="field-member">Team member</label>
+              <input class="field" id="field-member" list="member-suggestions" maxlength="60" autocomplete="name" placeholder="Your name" />
+            </div>
+            <div>
+              <label class="lbl" for="field-module">Module / area</label>
+              <input class="field" id="field-module" list="module-list" maxlength="60" placeholder="Inventory, Mobile App, API…" />
+            </div>
+            <div>
+              <label class="lbl" for="field-ticket">Ticket ID <span class="tiny">(optional)</span></label>
+              <input class="field" id="field-ticket" maxlength="40" placeholder="JIRA-1234, GH-42" autocomplete="off" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:0.75rem;">
+            <div>
+              <label class="lbl" for="field-type">Work type</label>
+              <select class="field" id="field-type">
+                <option>Feature Development</option>
+                <option>Bug Fix</option>
+                <option>Support &amp; Maintenance</option>
+                <option>Testing / Deployment</option>
+                <option>Research &amp; Planning</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl" for="field-status">Status</label>
+              <select class="field" id="field-status">
+                <option selected>In Progress</option>
+                <option>Completed</option>
+                <option>Blocked</option>
+                <option>Pending Review</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:0.75rem;">
+            <label class="lbl" for="field-desc">Work description</label>
+            <textarea class="field-area" id="field-desc" maxlength="2000" placeholder="What you worked on"></textarea>
+          </div>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <div class="form-actions" style="justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary" id="add-btn">
+              <i data-lucide="plus" class="h-4 w-4"></i>
+              <span>Add Task</span>
+            </button>
+          </div>
+        </form>
+      </div>
+      <datalist id="module-list"></datalist>
+      <datalist id="member-suggestions"></datalist>
+    </section>
+
+    <section class="panel" aria-labelledby="board-heading">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.4rem;align-items:baseline;">
+        <h2 class="section-title" id="board-heading" style="margin:0;">Tasks</h2>
+      </div>
+      <div class="grid-4" style="margin-top:0.8rem;">
+        <div>
+          <label class="lbl" for="filter-month">Month</label>
+          <select class="field" id="filter-month" aria-label="Month"><option>Loading…</option></select>
+        </div>
+        <div>
+          <label class="lbl" for="filter-member">Team member</label>
+          <select class="field" id="filter-member" aria-label="Team member">
+            <option value="">All members</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="filter-status">Status</label>
+          <select class="field" id="filter-status" aria-label="Status">
+            <option value="">All statuses</option>
+            <option value="__active">Active (open)</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+            <option>Blocked</option>
+            <option>Pending Review</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="filter-type">Work type</label>
+          <select class="field" id="filter-type" aria-label="Work type">
+            <option value="">All work types</option>
+            <option>Feature Development</option>
+            <option>Bug Fix</option>
+            <option>Support &amp; Maintenance</option>
+            <option>Testing / Deployment</option>
+            <option>Research &amp; Planning</option>
+          </select>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <i data-lucide="search"></i>
+          <input class="field search" id="filter-search" type="search" placeholder="Search" aria-label="Search description, module, or ticket" />
+        </div>
+        <div class="view-toggle" role="group" aria-label="Board layout">
+          <button type="button" class="view-btn" id="view-cards" aria-pressed="true">
+            <i data-lucide="layout-grid" class="h-3.5 w-3.5"></i> Cards
+          </button>
+          <button type="button" class="view-btn" id="view-table" aria-pressed="false">
+            <i data-lucide="list" class="h-3.5 w-3.5"></i> Table
+          </button>
+        </div>
+        <button type="button" class="btn btn-ghost" id="clear-filters" hidden>Clear filters</button>
+        <p id="result-count" aria-live="polite">0 tasks</p>
+      </div>
+      <div id="board" style="margin-top:0.95rem;">
+        <p class="hint">Loading Sidekick…</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer-root" id="drawer-root" hidden>
+    <div class="drawer-backdrop" data-dismiss="drawer"></div>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-hero">
+        <div>
+          <p class="eyebrow">Monthly report</p>
+          <h2 id="drawer-title">This month</h2>
+        </div>
+        <button type="button" class="icon-btn light" id="drawer-close" aria-label="Close report">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div class="report-kpis" aria-label="Export totals">
+          <span>Total <strong id="r-total">0</strong></span>
+          <span>Completed <strong id="r-completed">0</strong></span>
+          <span>In progress <strong id="r-progress">0</strong></span>
+          <span>Blocked <strong id="r-blocked">0</strong></span>
+          <span>Pending review <strong id="r-review">0</strong></span>
+        </div>
+        <p class="filter-note" id="report-filter-note" hidden></p>
+        <div class="stack">
+          <button type="button" class="btn btn-primary btn-block" id="btn-csv">
+            <i data-lucide="download" class="h-4 w-4"></i>
+            <span>Export to CSV</span>
+          </button>
+          <button type="button" class="btn btn-soft btn-block" id="btn-md">
+            <i data-lucide="copy" class="h-4 w-4"></i>
+            <span>Copy summary</span>
+          </button>
+          <button type="button" class="btn btn-amber btn-block" id="btn-email">
+            <i data-lucide="mail" class="h-4 w-4"></i>
+            <span>Copy email</span>
+          </button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Report preview">
+          <button type="button" class="tab is-on" data-tab="summary" role="tab" aria-selected="true">Summary</button>
+          <button type="button" class="tab" data-tab="email" role="tab" aria-selected="false">Email</button>
+          <button type="button" class="tab" data-tab="csv" role="tab" aria-selected="false">CSV</button>
+        </div>
+        <div id="tab-summary" role="tabpanel">
+          <div class="report-doc" id="pretty-report"></div>
+          <details style="margin-top:0.8rem;">
+            <summary class="tiny" style="cursor:pointer;font-weight:800;">Markdown</summary>
+            <pre class="mono-preview" id="md-raw" style="margin-top:0.45rem;"></pre>
+          </details>
+        </div>
+        <div id="tab-email" role="tabpanel" hidden>
+          <pre class="letter" id="email-preview"></pre>
+        </div>
+        <div id="tab-csv" role="tabpanel" hidden>
+          <pre class="mono-preview" id="csv-raw"></pre>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal-root" id="settings" hidden>
+    <div class="modal-backdrop" data-dismiss="settings"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="settings-title">Settings</h2>
+        </div>
+        <button type="button" class="icon-btn" data-dismiss="settings" aria-label="Close settings">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div style="margin-top:1rem;">
+        <label class="lbl" for="settings-name">My name</label>
+        <input class="field" id="settings-name" maxlength="60" autocomplete="name" placeholder="Your name" />
+      </div>
+
+      <div class="mode-row" style="margin-top:0.9rem;">
+        <button type="button" class="switch is-on" id="sandbox-toggle" role="switch" aria-checked="true" aria-labelledby="sandbox-label">
+          <span></span>
+        </button>
+        <div>
+          <p id="sandbox-label" style="margin:0;font-weight:800;color:var(--navy);">Sandbox</p>
+        </div>
+      </div>
+
+      <div style="margin-top:1rem;">
+        <h3 class="section-title" style="font-size:0.98rem;margin-bottom:0.7rem;">Firebase</h3>
+        <div class="grid-2">
+          <div>
+            <label class="lbl" for="cfg-apiKey">apiKey</label>
+            <input class="field cfg" id="cfg-apiKey" autocomplete="off" spellcheck="false" placeholder="AIza…" />
+          </div>
+          <div>
+            <label class="lbl" for="cfg-authDomain">authDomain</label>
+            <input class="field cfg" id="cfg-authDomain" autocomplete="off" spellcheck="false" placeholder="your-app.firebaseapp.com" />
+          </div>
+          <div>
+            <label class="lbl" for="cfg-projectId">projectId</label>
+            <input class="field cfg" id="cfg-projectId" autocomplete="off" spellcheck="false" placeholder="your-app" />
+          </div>
+          <div>
+            <label class="lbl" for="cfg-storageBucket">storageBucket</label>
+            <input class="field cfg" id="cfg-storageBucket" autocomplete="off" spellcheck="false" placeholder="your-app.appspot.com" />
+          </div>
+          <div>
+            <label class="lbl" for="cfg-messagingSenderId">messagingSenderId</label>
+            <input class="field cfg" id="cfg-messagingSenderId" autocomplete="off" spellcheck="false" placeholder="1234567890" />
+          </div>
+          <div>
+            <label class="lbl" for="cfg-appId">appId</label>
+            <input class="field cfg" id="cfg-appId" autocomplete="off" spellcheck="false" placeholder="1:1234567890:web:abc123" />
+          </div>
+        </div>
+        <p class="form-error" id="settings-error" role="alert"></p>
+      </div>
+
+      <details style="margin-top:0.8rem;">
+        <summary style="cursor:pointer;font-weight:800;color:var(--navy);">Firestore rules</summary>
+        <pre class="rules" id="rules-text">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /sidekick_tasks/{taskId} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+        <button type="button" class="btn btn-soft" id="copy-rules" style="margin-top:0.55rem;">
+          <i data-lucide="copy" class="h-4 w-4"></i>
+          <span>Copy rules</span>
+        </button>
+      </details>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-soft" id="reset-demo">Reset sample data</button>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost" data-dismiss="settings">Close</button>
+          <button type="button" class="btn btn-primary" id="settings-save">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-root" id="edit" hidden>
+    <div class="modal-backdrop" data-dismiss="edit"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <div class="modal-head">
+        <h2 id="edit-title">Edit task</h2>
+        <button type="button" class="icon-btn" data-dismiss="edit" aria-label="Close edit">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <form id="edit-form" style="margin-top:0.9rem;">
+        <div class="grid-2">
+          <div>
+            <label class="lbl" for="edit-date">Date</label>
+            <input class="field" type="date" id="edit-date" />
+          </div>
+          <div>
+            <label class="lbl" for="edit-member">Team member</label>
+            <input class="field" id="edit-member" list="member-suggestions" maxlength="60" />
+          </div>
+          <div>
+            <label class="lbl" for="edit-module">Module / area</label>
+            <input class="field" id="edit-module" list="module-list" maxlength="60" />
+          </div>
+          <div>
+            <label class="lbl" for="edit-ticket">Ticket ID</label>
+            <input class="field" id="edit-ticket" maxlength="40" autocomplete="off" />
+          </div>
+          <div>
+            <label class="lbl" for="edit-type">Work type</label>
+            <select class="field" id="edit-type">
+              <option>Feature Development</option>
+              <option>Bug Fix</option>
+              <option>Support &amp; Maintenance</option>
+              <option>Testing / Deployment</option>
+              <option>Research &amp; Planning</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl" for="edit-status">Status</label>
+            <select class="field" id="edit-status">
+              <option>In Progress</option>
+              <option>Completed</option>
+              <option>Blocked</option>
+              <option>Pending Review</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:0.75rem;">
+          <label class="lbl" for="edit-desc">Work description</label>
+          <textarea class="field-area" id="edit-desc" maxlength="2000"></textarea>
+        </div>
+        <p class="form-error" id="edit-error" role="alert"></p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" data-dismiss="edit">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="edit-save">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-root" id="confirm" hidden>
+    <div class="modal-backdrop" data-dismiss="confirm"></div>
+    <div class="modal-card narrow" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">Delete this task?</h2>
+      <p class="hint" id="confirm-body" style="margin:0.6rem 0 0;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:0.45rem;margin-top:1rem;">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">Delete task</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    try {
+      if (localStorage.getItem("sidekick_form_open") === "0") {
+        document.getElementById("form-body").hidden = true;
+        document.getElementById("form-toggle").setAttribute("aria-expanded", "false");
+      }
+    } catch (e) { /* private mode */ }
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script type="module">
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp,
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const COLLECTION = "sidekick_tasks";
+    const SEED_VER = "2";
+    const LS = {
+      config: "sidekick_firebase_config",
+      name: "sidekick_my_name",
+      mode: "sidekick_mode",
+      tasks: "sidekick_sandbox_tasks",
+      seedVer: "sidekick_seed_version",
+      setup: "sidekick_setup_done",
+      view: "sidekick_view",
+      formOpen: "sidekick_form_open",
+    };
+    const CONFIG_KEYS = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
+    const WORK_TYPES = ["Feature Development", "Bug Fix", "Support & Maintenance", "Testing / Deployment", "Research & Planning"];
+    const STATUSES = ["In Progress", "Completed", "Blocked", "Pending Review"];
+    const MODULES = ["Inventory", "Mobile App", "API", "Customer Portal", "DevOps", "Notifications", "Admin Console", "Search"];
+    const STATUS_META = {
+      "In Progress": { select: "st-progress", stripe: "stripe-progress", badge: "b-progress" },
+      "Completed": { select: "st-done", stripe: "stripe-done", badge: "b-done" },
+      "Blocked": { select: "st-blocked", stripe: "stripe-blocked", badge: "b-blocked" },
+      "Pending Review": { select: "st-review", stripe: "stripe-review", badge: "b-review" },
+    };
+    const RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /sidekick_tasks/{taskId} {
+      allow read, write: if true;
+    }
+  }
+}`;
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => [...document.querySelectorAll(sel)];
+
+    const store = {
+      get(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, value); return true; } catch { return false; }
+      },
+    };
+
+    let mode = "sandbox";
+    let phase = "ready";
+    let connectionError = "";
+    let tasks = [];
+    let sandboxTasks = [];
+    let myName = "";
+    let lastAppliedName = "";
+    let viewMode = "cards";
+    let firebaseApp = null;
+    let db = null;
+    let unsub = null;
+    let connectGen = 0;
+    let boardKey = "";
+    let flashId = null;
+    let editingId = null;
+    let pendingConfirm = null;
+    let writeLock = false;
+    let reportTab = "summary";
+    let toastTimer = 0;
+    let persistWarned = false;
+    let sandboxPref = true;
+    const focusStack = [];
+    const hideTimers = new Map();
+
+    function ymd(year, monthIndex, day) {
+      return `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    }
+    function todayISO() {
+      const d = new Date();
+      return ymd(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+    function currentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+    function shiftDays(n) {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return ymd(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+    function prevMonthDate(day) {
+      const now = new Date();
+      const dt = new Date(now.getFullYear(), now.getMonth() - 1, day);
+      return ymd(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    }
+    function monthLabel(key) {
+      const [y, m] = String(key || "").split("-").map(Number);
+      if (!y || !m) return key || "";
+      return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    }
+    function prettyDate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+    function relativeLabel(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const target = new Date(y, m - 1, d);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      target.setHours(0, 0, 0, 0);
+      const diff = Math.round((today.getTime() - target.getTime()) / 86400000);
+      if (diff === 0) return "Today";
+      if (diff === 1) return "Yesterday";
+      if (diff > 1) return `${diff} days ago`;
+      if (diff === -1) return "Tomorrow";
+      return `In ${-diff} days`;
+    }
+    function realDate(iso) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+    }
+    function oneLine(value) {
+      return String(value ?? "").replace(/\s+/g, " ").trim();
+    }
+    function clip(value, n = 180) {
+      const text = oneLine(value);
+      return text.length > n ? `${text.slice(0, n - 1)}…` : text;
+    }
+    function esc(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    function initials(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "?";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    function uid() {
+      if (crypto.randomUUID) return `local-${crypto.randomUUID()}`;
+      return `local-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+    }
+    function millis(value) {
+      if (!value) return 0;
+      if (typeof value === "number") return value;
+      if (typeof value.toMillis === "function") return value.toMillis();
+      if (typeof value.seconds === "number") return value.seconds * 1000;
+      return 0;
+    }
+    function isMine(name) {
+      return !!myName && name.trim().toLowerCase() === myName.trim().toLowerCase();
+    }
+
+    function stampFor(date) {
+      const [y, m, d] = date.split("-").map(Number);
+      const morning = new Date(y, m - 1, d, 9, 0, 0, 0).getTime();
+      return Math.min(morning, Date.now() - 60000);
+    }
+    function taskFromRow(id, member, date, moduleName, ticket, workType, status, description) {
+      return {
+        id,
+        date,
+        monthKey: date.slice(0, 7),
+        teamMember: member,
+        module: moduleName,
+        ticketId: ticket,
+        workType,
+        status,
+        description,
+        updatedAt: stampFor(date),
+      };
+    }
+
+    function buildSeed() {
+      const rows = [
+        ["Maya Chen", shiftDays(0), "API", "", "Feature Development", "In Progress", "Drafting the webhook retry contract so a failed inventory event can replay without opening a second count."],
+        ["Alex Rivera", shiftDays(0), "DevOps", "OPS-19", "Testing / Deployment", "In Progress", "Wiring smoke checks that run after every production deploy and only ping on-call when something actually fails."],
+        ["Priya Shah", shiftDays(0), "Customer Portal", "", "Research & Planning", "In Progress", "Sketching a simpler returns path with support so customers can reprint a label without opening a ticket."],
+        ["Sam Okonkwo", shiftDays(0), "API", "API-318", "Research & Planning", "In Progress", "Mapping which partner endpoints still need pagination before the next integration push."],
+        ["Jordan Ellis", shiftDays(-1), "Mobile App", "MOB-226", "Feature Development", "In Progress", "Building the picker flow for partial picks so floor staff can split a line without leaving the task."],
+        ["Maya Chen", shiftDays(-1), "Inventory", "INV-450", "Bug Fix", "Pending Review", "Negative on-hand no longer appears when a transfer lands in the same minute as a sale."],
+        ["Priya Shah", shiftDays(-2), "Customer Portal", "POR-91", "Feature Development", "Pending Review", "The order timeline now shows the carrier handoff. Ready for a look before we turn it on for every account."],
+        ["Alex Rivera", shiftDays(-1), "DevOps", "OPS-17", "Bug Fix", "Blocked", "The staging deploy is waiting on the new TLS certificate from the platform team."],
+        ["Jordan Ellis", shiftDays(-3), "Mobile App", "MOB-218", "Bug Fix", "Completed", "Fixed the offline queue dropping the second scan when a device briefly lost signal."],
+        ["Maya Chen", shiftDays(-5), "Inventory", "INV-441", "Feature Development", "Completed", "Shipped cycle-count adjustments so warehouse B can reconcile overnight without a manual spreadsheet."],
+        ["Priya Shah", shiftDays(-6), "Customer Portal", "POR-88", "Support & Maintenance", "Completed", "Cleared the stuck \"Delivered\" banner, which kept showing after the shipment was already handed off."],
+        ["Alex Rivera", shiftDays(-4), "DevOps", "", "Testing / Deployment", "Completed", "Promoted last week's release and watched error rates through the first hour."],
+        ["Sam Okonkwo", shiftDays(-3), "API", "API-310", "Feature Development", "Completed", "Added idempotency keys on order create so a retry no longer duplicates a line."],
+        ["Jordan Ellis", shiftDays(-4), "Mobile App", "GH-42", "Support & Maintenance", "Completed", "Rewrote the empty state so new pickers know to pull to refresh after a shift change."],
+        ["Sam Okonkwo", shiftDays(-5), "Notifications", "NTF-12", "Feature Development", "Completed", "Shipment-delay notes now go out once per order instead of once per line."],
+        ["Maya Chen", shiftDays(-7), "Inventory", "INV-438", "Support & Maintenance", "Completed", "Rebuilt the nightly snapshot after it silently skipped aisle 4 for two nights."],
+        ["Jordan Ellis", prevMonthDate(18), "Mobile App", "MOB-201", "Feature Development", "Completed", "Shipped the barcode focus lock so the camera stops hunting between two nearby labels."],
+        ["Priya Shah", prevMonthDate(12), "Customer Portal", "POR-74", "Bug Fix", "Completed", "Fixed the portal session dropping when a customer opened invoices in a second tab."],
+        ["Alex Rivera", prevMonthDate(21), "DevOps", "OPS-11", "Testing / Deployment", "Completed", "Cut deploy time by moving image builds onto the shared cache runner."],
+        ["Sam Okonkwo", prevMonthDate(25), "API", "API-288", "Research & Planning", "Completed", "Wrote the partner API versioning note so the next version can ship without breaking current stores."],
+        ["Maya Chen", prevMonthDate(14), "Inventory", "INV-402", "Feature Development", "Completed", "Location transfers now record who moved the stock and why."],
+        ["Jordan Ellis", prevMonthDate(27), "Mobile App", "MOB-209", "Bug Fix", "Completed", "Stopped the app from marking a pick complete when the confirm tap was accidental."],
+      ];
+      return rows.map((row, index) => taskFromRow(`seed-${index + 1}`, row[0], row[1], row[2], row[3], row[4], row[5], row[6]));
+    }
+
+    function normalizeFields(id, data) {
+      if (!data || typeof data.date !== "string" || !realDate(data.date)) return null;
+      return {
+        id: String(id),
+        date: data.date,
+        monthKey: typeof data.monthKey === "string" && /^\d{4}-\d{2}$/.test(data.monthKey) ? data.monthKey : data.date.slice(0, 7),
+        teamMember: oneLine(data.teamMember) || "Unknown",
+        module: oneLine(data.module) || "General",
+        ticketId: oneLine(data.ticketId || ""),
+        description: String(data.description || "").trim(),
+        workType: WORK_TYPES.includes(data.workType) ? data.workType : "Feature Development",
+        status: STATUSES.includes(data.status) ? data.status : "In Progress",
+        updatedAt: millis(data.updatedAt),
+      };
+    }
+    function normalizeDoc(snapshotDoc) {
+      return normalizeFields(snapshotDoc.id, snapshotDoc.data());
+    }
+
+    function loadOrSeed() {
+      try {
+        const raw = store.get(LS.tasks);
+        if (raw && store.get(LS.seedVer) === SEED_VER) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const clean = parsed.map((item) => normalizeFields(item.id, item)).filter(Boolean);
+            if (clean.length || parsed.length === 0) return clean;
+          }
+        }
+      } catch { /* reseed */ }
+      const seeded = buildSeed();
+      store.set(LS.tasks, JSON.stringify(seeded));
+      store.set(LS.seedVer, SEED_VER);
+      return seeded;
+    }
+
+    function persistSandbox() {
+      const ok = store.set(LS.tasks, JSON.stringify(sandboxTasks));
+      store.set(LS.seedVer, SEED_VER);
+      if (!ok && !persistWarned) {
+        persistWarned = true;
+        toast("Sandbox tasks won't be saved in this browser.", "error");
+      }
+    }
+
+    function readConfigRaw() {
+      try {
+        const parsed = JSON.parse(store.get(LS.config) || "null");
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+    function usableConfig(cfg) {
+      return !!(cfg && cfg.apiKey && cfg.projectId && cfg.appId);
+    }
+
+    function toast(message, kind = "ok") {
+      const el = $("#toast");
+      el.textContent = message;
+      el.classList.toggle("is-error", kind === "error");
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function icons() {
+      if (!window.lucide) return;
+      try { window.lucide.createIcons(); } catch { /* icons are optional */ }
+    }
+
+    function explainFirebaseError(err) {
+      const code = String(err?.code || "");
+      const msg = String(err?.message || err || "Something went wrong");
+      if (code.includes("permission-denied")) {
+        return "Firestore blocked this. Update the sidekick_tasks rules and try again.";
+      }
+      if (code.includes("invalid-api-key") || /api-key-not-valid|invalid api key/i.test(msg)) {
+        return "Firebase rejected that API key.";
+      }
+      if (code.includes("unavailable") || code.includes("network-request-failed")) {
+        return "Can't reach Firebase.";
+      }
+      return msg.replace(/^Firebase:\s*/i, "").replace(/\s+/g, " ").trim().slice(0, 240);
+    }
+
+    function showSyncBanner(message) {
+      $("#sync-banner-text").textContent = message;
+      $("#sync-banner").hidden = false;
+    }
+    function hideSyncBanner() {
+      $("#sync-banner").hidden = true;
+    }
+
+    function stopLive() {
+      if (typeof unsub === "function") unsub();
+      unsub = null;
+    }
+
+    function enterSandbox() {
+      connectGen += 1;
+      stopLive();
+      const previous = firebaseApp;
+      firebaseApp = null;
+      db = null;
+      if (previous) deleteApp(previous).catch(() => {});
+      mode = "sandbox";
+      phase = "ready";
+      connectionError = "";
+      tasks = sandboxTasks.slice();
+      boardKey = "";
+      hideSyncBanner();
+      renderFromData();
+    }
+
+    function enterLive(cfg) {
+      return new Promise((resolve, reject) => {
+        const gen = ++connectGen;
+        let settled = false;
+        const timer = setTimeout(() => {
+          fail(new Error("Firestore didn't respond. Check the project ID and your connection, then try again."));
+        }, 15000);
+
+        function succeed() {
+          if (settled || gen !== connectGen) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve();
+        }
+        function fail(err) {
+          if (gen !== connectGen) return;
+          clearTimeout(timer);
+          if (!settled) {
+            settled = true;
+            stopLive();
+            const previous = firebaseApp;
+            firebaseApp = null;
+            db = null;
+            if (previous) deleteApp(previous).catch(() => {});
+            mode = "sandbox";
+            phase = "ready";
+            connectionError = "";
+            tasks = sandboxTasks.slice();
+            boardKey = "";
+            renderFromData();
+            showSyncBanner(explainFirebaseError(err));
+            reject(err);
+            return;
+          }
+          phase = "error";
+          connectionError = explainFirebaseError(err);
+          renderConnection();
+          showSyncBanner(connectionError);
+        }
+
+        (async () => {
+          try {
+            stopLive();
+            const previous = firebaseApp;
+            firebaseApp = initializeApp(cfg, `sidekick-${gen}`);
+            db = getFirestore(firebaseApp);
+            if (previous) {
+              try { await deleteApp(previous); } catch { /* already deleted */ }
+            }
+            if (gen !== connectGen) return;
+            mode = "live";
+            phase = "connecting";
+            connectionError = "";
+            tasks = [];
+            boardKey = "";
+            hideSyncBanner();
+            renderFromData();
+            unsub = onSnapshot(
+              collection(db, COLLECTION),
+              (snap) => {
+                if (gen !== connectGen || mode !== "live") return;
+                tasks = snap.docs.map(normalizeDoc).filter(Boolean);
+                phase = "ready";
+                connectionError = "";
+                boardKey = "";
+                hideSyncBanner();
+                renderFromData();
+                succeed();
+              },
+              (err) => fail(err),
+            );
+          } catch (err) {
+            fail(err);
+          }
+        })();
+      });
+    }
+
+    function countStats(list) {
+      const stats = { total: list.length, completed: 0, inProgress: 0, blocked: 0, pending: 0, active: 0 };
+      for (const task of list) {
+        if (task.status === "Completed") stats.completed += 1;
+        else if (task.status === "In Progress") stats.inProgress += 1;
+        else if (task.status === "Blocked") stats.blocked += 1;
+        else if (task.status === "Pending Review") stats.pending += 1;
+      }
+      stats.active = stats.total - stats.completed;
+      return stats;
+    }
+
+    function currentFilters() {
+      return {
+        month: $("#filter-month").value,
+        member: $("#filter-member").value,
+        status: $("#filter-status").value,
+        type: $("#filter-type").value,
+        search: $("#filter-search").value.trim().toLowerCase(),
+      };
+    }
+    function workingSet(filters) {
+      return tasks.filter((task) => {
+        if (task.monthKey !== filters.month) return false;
+        if (filters.member && task.teamMember !== filters.member) return false;
+        if (filters.type && task.workType !== filters.type) return false;
+        if (filters.search) {
+          const blob = `${task.description} ${task.module} ${task.ticketId}`.toLowerCase();
+          if (!blob.includes(filters.search)) return false;
+        }
+        return true;
+      });
+    }
+    function applyStatus(list, status) {
+      if (!status) return list;
+      if (status === "__active") return list.filter((task) => task.status !== "Completed");
+      return list.filter((task) => task.status === status);
+    }
+    function byRecent(a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    }
+    function getVisible(filters = currentFilters()) {
+      return applyStatus(workingSet(filters), filters.status).slice().sort(byRecent);
+    }
+
+    function monthKeys() {
+      const set = new Set();
+      const now = new Date();
+      for (let i = 0; i < 12; i += 1) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        set.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+      }
+      for (const task of tasks) {
+        if (/^\d{4}-\d{2}$/.test(task.monthKey)) set.add(task.monthKey);
+      }
+      return [...set].sort().reverse();
+    }
+    function rebuildMonthOptions() {
+      const sel = $("#filter-month");
+      const keep = sel.value;
+      const keys = monthKeys();
+      const current = currentMonthKey();
+      sel.innerHTML = keys.map((key) => {
+        const suffix = key === current ? " · This month" : "";
+        return `<option value="${esc(key)}">${esc(monthLabel(key) + suffix)}</option>`;
+      }).join("");
+      const next = keys.includes(keep) ? keep : (keys.includes(current) ? current : keys[0]);
+      if (next) sel.value = next;
+    }
+    function rebuildMemberOptions() {
+      const sel = $("#filter-member");
+      const keep = sel.value;
+      const names = [...new Set(tasks.map((task) => task.teamMember).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      sel.innerHTML = `<option value="">All members</option>${names.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("")}`;
+      sel.value = names.includes(keep) ? keep : "";
+    }
+    function rebuildSuggestions() {
+      const modules = new Set(MODULES);
+      const members = new Set(tasks.map((task) => task.teamMember).filter(Boolean));
+      if (myName) members.add(myName);
+      tasks.forEach((task) => { if (task.module) modules.add(task.module); });
+      $("#module-list").innerHTML = [...modules].sort((a, b) => a.localeCompare(b)).map((name) => `<option value="${esc(name)}"></option>`).join("");
+      $("#member-suggestions").innerHTML = [...members].sort((a, b) => a.localeCompare(b)).map((name) => `<option value="${esc(name)}"></option>`).join("");
+    }
+
+    function renderConnection() {
+      const pill = $("#conn-pill");
+      const label = $("#conn-label");
+      pill.classList.remove("is-sandbox", "is-live", "is-wait", "is-error");
+      if (mode === "live" && phase === "ready") {
+        pill.classList.add("is-live");
+        label.textContent = "Live Sync Active";
+        pill.title = "Live";
+        document.title = "Sidekick — Live";
+      } else if (mode === "live" && phase === "connecting") {
+        pill.classList.add("is-wait");
+        label.textContent = "Connecting…";
+        pill.title = "Opening the Firestore listener.";
+        document.title = "Sidekick — Syncing";
+      } else if (mode === "live" && phase === "error") {
+        pill.classList.add("is-error");
+        label.textContent = "Sync interrupted";
+        pill.title = connectionError || "Firestore paused the live listener.";
+        document.title = "Sidekick — Sync interrupted";
+      } else {
+        pill.classList.add("is-sandbox");
+        label.textContent = "Sandbox / Offline Mode";
+        pill.title = "Sandbox";
+        document.title = "Sidekick — Your Team's Work Companion";
+      }
+    }
+    function renderIdentity() {
+      const nameEl = $("#who-name");
+      const change = $("#who-change");
+      if (myName) {
+        nameEl.textContent = myName;
+        change.hidden = false;
+      } else {
+        nameEl.textContent = "Add your name";
+        change.hidden = true;
+      }
+    }
+    function renderStats(base, filters) {
+      const stats = countStats(base);
+      $("#n-active").textContent = String(stats.active);
+      $("#n-completed").textContent = String(stats.completed);
+      $("#n-progress").textContent = String(stats.inProgress);
+      $("#n-blocked").textContent = String(stats.blocked);
+      $("#n-review").textContent = String(stats.pending);
+      $$("[data-stat]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.stat === filters.status ? "true" : "false");
+      });
+    }
+    function renderResultMeta(visible, filters) {
+      $("#result-count").textContent = `${visible.length} ${visible.length === 1 ? "task" : "tasks"}`;
+      $("#report-count").textContent = String(visible.length);
+      $("#clear-filters").hidden = !(filters.member || filters.status || filters.type || filters.search);
+    }
+
+    function avatarHtml(name, small) {
+      const colors = [
+        ["#FEF3C7", "#92400E"],
+        ["#CCFBF1", "#115E59"],
+        ["#E0E7FF", "#312E81"],
+        ["#FFE4E6", "#9F1239"],
+        ["#EDE9FE", "#5B21B6"],
+        ["#FFEDD5", "#9A3412"],
+      ];
+      const key = name.trim().toLowerCase();
+      let hash = 0;
+      for (let i = 0; i < key.length; i += 1) hash = (hash + key.charCodeAt(i) * (i + 3)) % 997;
+      const [bg, fg] = colors[hash % colors.length];
+      return `<span class="avatar${small ? " sm" : ""}" style="background:${bg};color:${fg}">${esc(initials(name))}</span>`;
+    }
+    function statusSelect(task) {
+      const meta = STATUS_META[task.status] || STATUS_META["In Progress"];
+      const options = STATUSES.map((status) => `<option value="${esc(status)}"${status === task.status ? " selected" : ""}>${esc(status)}</option>`).join("");
+      return `<select data-status-for="${esc(task.id)}" class="status-select ${meta.select}" aria-label="Status for ${esc(clip(task.description, 80))}">${options}</select>`;
+    }
+    function actionButtons(task) {
+      const label = esc(clip(task.description, 60));
+      return `<div class="row-actions">
+        <button type="button" class="icon-btn" data-edit="${esc(task.id)}" aria-label="Edit task: ${label}" title="Edit"><i data-lucide="pencil" class="h-4 w-4"></i></button>
+        <button type="button" class="icon-btn danger" data-delete="${esc(task.id)}" aria-label="Delete task: ${label}" title="Delete"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+      </div>`;
+    }
+    function robotMarkup(className) {
+      const source = $("#brand-mark");
+      if (!source) return "";
+      const clone = source.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clone.setAttribute("class", className);
+      const prefix = `rk${Math.random().toString(36).slice(2, 7)}`;
+      clone.querySelectorAll("[id]").forEach((node) => {
+        const old = node.id;
+        const next = `${prefix}-${old}`;
+        clone.querySelectorAll("*").forEach((el) => {
+          ["fill", "stroke"].forEach((attr) => {
+            if (el.getAttribute(attr) === `url(#${old})`) el.setAttribute(attr, `url(#${next})`);
+          });
+        });
+        node.id = next;
+      });
+      return clone.outerHTML;
+    }
+
+    function cardHtml(task) {
+      const meta = STATUS_META[task.status] || STATUS_META["In Progress"];
+      const you = isMine(task.teamMember) ? `<span class="you-pill">You</span>` : "";
+      const ticket = task.ticketId ? `<span class="ticket">${esc(task.ticketId)}</span>` : "";
+      const flash = task.id === flashId ? " flash" : "";
+      return `<article class="task-card${flash}" data-id="${esc(task.id)}">
+        <span class="stripe ${meta.stripe}"></span>
+        <div class="card-top">
+          <div class="who-line">
+            ${avatarHtml(task.teamMember)}
+            <span>
+              <span style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">${esc(task.teamMember)}${you}</span>
+              <span class="tiny" style="display:block;font-weight:600;">${esc(relativeLabel(task.date))} · ${esc(prettyDate(task.date))}</span>
+            </span>
+          </div>
+          ${statusSelect(task)}
+        </div>
+        <div class="chips">
+          <span class="chip">${esc(task.module)}</span>
+          ${ticket}
+        </div>
+        <p class="desc">${esc(task.description)}</p>
+        <div class="card-foot">
+          <span class="tiny" style="font-weight:700;">${esc(task.workType)}</span>
+          ${actionButtons(task)}
+        </div>
+      </article>`;
+    }
+    function tableHtml(list) {
+      const rows = list.map((task) => {
+        const ticket = task.ticketId ? `<span class="ticket">${esc(task.ticketId)}</span>` : `<span class="tiny">—</span>`;
+        const you = isMine(task.teamMember) ? `<span class="you-pill">You</span>` : "";
+        const flash = task.id === flashId ? " class=\"flash\"" : "";
+        return `<tr data-id="${esc(task.id)}"${flash}>
+          <td><strong>${esc(relativeLabel(task.date))}</strong><div class="tiny">${esc(prettyDate(task.date))}</div></td>
+          <td><div class="who-line">${avatarHtml(task.teamMember, true)}<span>${esc(task.teamMember)}</span>${you}</div></td>
+          <td><span class="chip">${esc(task.module)}</span></td>
+          <td>${ticket}</td>
+          <td class="tiny" style="font-weight:700;color:#44403c;">${esc(task.workType)}</td>
+          <td><div class="clamp-2" title="${esc(oneLine(task.description))}">${esc(task.description)}</div></td>
+          <td>${statusSelect(task)}</td>
+          <td>${actionButtons(task)}</td>
+        </tr>`;
+      }).join("");
+      return `<div class="table-wrap"><table class="tasks">
+        <caption class="sr-only">Tasks for the selected month</caption>
+        <thead><tr>
+          <th>Date</th><th>Team member</th><th>Module</th><th>Ticket</th><th>Work type</th><th>Description</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
+    }
+    function emptyHtml(filters) {
+      const monthName = monthLabel(filters.month);
+      const anyInMonth = tasks.some((task) => task.monthKey === filters.month);
+      let title = `No tasks in ${monthName}`;
+      let body = "";
+      let action = "";
+      if (!anyInMonth && mode === "sandbox" && tasks.length === 0) {
+        action = `<button type="button" class="btn btn-soft" data-action="reset">Restore sample data</button>`;
+      } else if (anyInMonth) {
+        title = "No matching tasks";
+        action = `<button type="button" class="btn btn-primary" data-action="clear">Clear filters</button>`;
+      }
+      return `<div class="empty">
+        ${robotMarkup("empty-robot")}
+        <h3>${esc(title)}</h3>
+        ${body ? `<p class="hint">${esc(body)}</p>` : ""}
+        ${action}
+      </div>`;
+    }
+
+    function renderBoard(visible, filters) {
+      const monthHas = tasks.some((task) => task.monthKey === filters.month);
+      const sig = [
+        mode, phase, viewMode, myName, filters.month, monthHas ? "1" : "0", flashId || "",
+        visible.map((task) => [task.id, task.date, task.teamMember, task.module, task.ticketId, task.workType, task.status, task.description, task.updatedAt].join("\u001f")).join("\u001e"),
+      ].join("|");
+      if (sig === boardKey) return;
+      boardKey = sig;
+      const board = $("#board");
+      const highlight = flashId;
+      if (mode === "live" && phase === "connecting" && tasks.length === 0) {
+        board.innerHTML = `<div class="cards">${"<div class=\"skel\"></div>".repeat(3)}</div>`;
+        return;
+      }
+      if (mode === "live" && phase === "error" && tasks.length === 0) {
+        board.innerHTML = `<div class="empty"><h3>Sidekick can't read Firestore yet</h3><p class="hint">${esc(connectionError || "The live listener stopped.")}</p><button type="button" class="btn btn-primary" data-action="settings">Open settings</button></div>`;
+        return;
+      }
+      if (!visible.length) {
+        board.innerHTML = emptyHtml(filters);
+        if (highlight && tasks.some((task) => task.id === highlight)) flashId = null;
+        return;
+      }
+      board.innerHTML = viewMode === "table" ? tableHtml(visible) : `<div class="cards">${visible.map(cardHtml).join("")}</div>`;
+      if (highlight && visible.some((task) => task.id === highlight)) flashId = null;
+    }
+
+    function filterNote(filters) {
+      const bits = [];
+      if (filters.member) bits.push(filters.member);
+      if (filters.status === "__active") bits.push("open tasks only");
+      else if (filters.status) bits.push(filters.status);
+      if (filters.type) bits.push(filters.type);
+      if (filters.search) bits.push(`search "${filters.search}"`);
+      return bits.join(", ");
+    }
+    function groupTasks(list) {
+      const sorted = [...list].sort((a, b) => {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        return a.module.localeCompare(b.module);
+      });
+      const map = new Map();
+      for (const task of sorted) {
+        if (!map.has(task.teamMember)) map.set(task.teamMember, []);
+        map.get(task.teamMember).push(task);
+      }
+      return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    }
+    function mdBullet(task) {
+      const ticket = task.ticketId ? ` - ${task.ticketId}` : "";
+      return `• [${task.status}] ${task.module}${ticket}: ${oneLine(task.description)}`;
+    }
+    function buildMarkdown(list, label, filters) {
+      const stats = countStats(list);
+      const lines = [
+        `# Sidekick Monthly Work Summary - ${label}`,
+        "",
+        `**Overall:** ${stats.total} tasks · ${stats.completed} completed · ${stats.inProgress} in progress · ${stats.blocked} blocked · ${stats.pending} pending review`,
+      ];
+      const note = filterNote(filters);
+      if (note) lines.push("", `View: ${note}`);
+      lines.push("");
+      for (const [name, items] of groupTasks(list)) {
+        lines.push(`### ${name}`);
+        items.forEach((task) => lines.push(mdBullet(task)));
+        lines.push("");
+      }
+      return `${lines.join("\n").trim()}\n`;
+    }
+    function sentence(task) {
+      const lead = {
+        Completed: "Finished",
+        "In Progress": "In progress",
+        Blocked: "Blocked",
+        "Pending Review": "Pending review",
+      }[task.status] || task.status;
+      const bits = [task.module, task.ticketId, task.workType].filter(Boolean);
+      const text = oneLine(task.description).replace(/\.+$/, "");
+      return `${lead}: ${text} (${bits.join(", ")}).`;
+    }
+    function buildEmail(list, label, filters) {
+      const stats = countStats(list);
+      const lines = [
+        `Subject: ${label} team work summary`,
+        "",
+        "Hi,",
+        "",
+        `Here's the ${label} work summary. I pulled it from Sidekick, so it matches what the team logged.`,
+        "",
+        `For ${label}, the team logged ${stats.total} ${stats.total === 1 ? "task" : "tasks"}: ${stats.completed} completed, ${stats.inProgress} in progress, ${stats.blocked} blocked, and ${stats.pending} pending review.`,
+      ];
+      const note = filterNote(filters);
+      if (note) lines.push("", `This version is filtered (${note}). Clear the board filters for the full month.`);
+      const blocked = list.filter((task) => task.status === "Blocked");
+      if (blocked.length) {
+        lines.push("", "Blocked right now:");
+        blocked.forEach((task) => {
+          const ticket = task.ticketId ? ` (${task.ticketId})` : "";
+          lines.push(`- ${task.teamMember} on ${task.module}${ticket}: ${oneLine(task.description)}`);
+        });
+      }
+      lines.push("");
+      for (const [name, items] of groupTasks(list)) {
+        lines.push(name);
+        items.forEach((task) => lines.push(`- ${sentence(task)}`));
+        lines.push("");
+      }
+      lines.push("Happy to walk through anything that needs a decision.");
+      lines.push("");
+      lines.push("Thanks,");
+      if (myName) lines.push(myName);
+      return `${lines.join("\n").trim()}\n`;
+    }
+    function csvCell(value) {
+      let text = oneLine(value);
+      if (/^[=+\-@\t]/.test(text)) text = `'${text}`;
+      if (/[",]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+      return text;
+    }
+    function buildCsv(list) {
+      const headers = ["Date", "Team Member", "Module", "Ticket ID", "Work Type", "Status", "Task Description"];
+      const sorted = [...list].sort((a, b) => {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        const byName = a.teamMember.localeCompare(b.teamMember);
+        return byName || a.module.localeCompare(b.module);
+      });
+      const lines = [headers.join(",")];
+      sorted.forEach((task) => {
+        lines.push([task.date, task.teamMember, task.module, task.ticketId, task.workType, task.status, task.description].map(csvCell).join(","));
+      });
+      return `\uFEFF${lines.join("\r\n")}\r\n`;
+    }
+    function prettyReport(list, label) {
+      if (!list.length) return `<p class="hint">No tasks.</p>`;
+      const stats = countStats(list);
+      const groups = groupTasks(list).map(([name, items]) => {
+        const lis = items.map((task) => {
+          const meta = STATUS_META[task.status] || STATUS_META["In Progress"];
+          const ticket = task.ticketId ? ` <span class="ticket">${esc(task.ticketId)}</span>` : "";
+          return `<li><span class="mini-badge ${meta.badge}">${esc(task.status)}</span> <strong>${esc(task.module)}</strong>${ticket}<div class="tiny" style="margin-top:0.15rem">${esc(oneLine(task.description))}</div></li>`;
+        }).join("");
+        return `<h4>${esc(name)}</h4><ul>${lis}</ul>`;
+      }).join("");
+      return `<h3>Sidekick Monthly Work Summary - ${esc(label)}</h3><p class="hint" style="margin:0.35rem 0 0;">${esc(`${stats.total} total · ${stats.completed} completed · ${stats.inProgress} in progress · ${stats.blocked} blocked · ${stats.pending} pending review`)}</p>${groups}`;
+    }
+
+    function renderReport(visible, filters) {
+      const label = monthLabel(filters.month);
+      const stats = countStats(visible);
+      const markdown = buildMarkdown(visible, label, filters);
+      const email = buildEmail(visible, label, filters);
+      const csv = buildCsv(visible);
+      $("#drawer-title").textContent = label;
+      $("#r-total").textContent = String(stats.total);
+      $("#r-completed").textContent = String(stats.completed);
+      $("#r-progress").textContent = String(stats.inProgress);
+      $("#r-blocked").textContent = String(stats.blocked);
+      $("#r-review").textContent = String(stats.pending);
+      const note = filterNote(filters);
+      const noteEl = $("#report-filter-note");
+      if (note) {
+        noteEl.hidden = false;
+        noteEl.textContent = note;
+      } else {
+        noteEl.hidden = true;
+        noteEl.textContent = "";
+      }
+      const disabled = visible.length === 0;
+      $("#btn-csv").disabled = disabled;
+      $("#btn-md").disabled = disabled;
+      $("#btn-email").disabled = disabled;
+      $("#pretty-report").innerHTML = prettyReport(visible, label);
+      $("#md-raw").textContent = markdown;
+      $("#email-preview").textContent = email;
+      $("#csv-raw").textContent = csv.replace(/^\uFEFF/, "");
+    }
+
+    function renderView() {
+      const filters = currentFilters();
+      const base = workingSet(filters);
+      const visible = getVisible(filters);
+      renderConnection();
+      renderIdentity();
+      renderStats(base, filters);
+      renderResultMeta(visible, filters);
+      renderBoard(visible, filters);
+      if (!$("#drawer-root").hidden) renderReport(visible, filters);
+      icons();
+    }
+    function renderFromData() {
+      rebuildMonthOptions();
+      rebuildMemberOptions();
+      rebuildSuggestions();
+      renderView();
+    }
+
+    function readFields(prefix) {
+      return {
+        date: $(`#${prefix}date`).value.trim(),
+        teamMember: $(`#${prefix}member`).value.trim(),
+        module: $(`#${prefix}module`).value.trim(),
+        ticketId: $(`#${prefix}ticket`).value.trim(),
+        workType: $(`#${prefix}type`).value,
+        status: $(`#${prefix}status`).value,
+        description: $(`#${prefix}desc`).value.trim(),
+      };
+    }
+    function validate(fields, prefix) {
+      if (!realDate(fields.date)) return { id: `${prefix}date`, message: "Choose a date." };
+      if (fields.teamMember.length < 2) return { id: `${prefix}member`, message: "Enter a name." };
+      if (fields.module.length < 2) return { id: `${prefix}module`, message: "Enter a module." };
+      if (!WORK_TYPES.includes(fields.workType) || !STATUSES.includes(fields.status)) {
+        return { id: `${prefix}type`, message: "Choose a work type and a status." };
+      }
+      if (fields.description.length < 3) return { id: `${prefix}desc`, message: "Enter a description." };
+      return null;
+    }
+    function clearInvalid() {
+      $$(".is-invalid").forEach((el) => {
+        el.classList.remove("is-invalid");
+        el.removeAttribute("aria-invalid");
+      });
+    }
+    function showFormError(errorSel, err) {
+      clearInvalid();
+      $(errorSel).textContent = err.message;
+      if (!err.id) return;
+      const field = document.getElementById(err.id);
+      if (!field) return;
+      field.classList.add("is-invalid");
+      field.setAttribute("aria-invalid", "true");
+      field.focus();
+    }
+    function toPayload(fields, forFirebase) {
+      return {
+        date: fields.date,
+        monthKey: fields.date.slice(0, 7),
+        teamMember: fields.teamMember,
+        module: fields.module,
+        ticketId: fields.ticketId,
+        description: fields.description,
+        workType: fields.workType,
+        status: fields.status,
+        updatedAt: forFirebase ? serverTimestamp() : Date.now(),
+      };
+    }
+
+    function rememberName(name, updateForm) {
+      myName = name.trim();
+      store.set(LS.name, myName);
+      if (updateForm) {
+        const input = $("#field-member");
+        if (!input.value.trim() || input.value.trim() === lastAppliedName) input.value = myName;
+        lastAppliedName = myName;
+      }
+      boardKey = "";
+    }
+
+    async function onAdd(event) {
+      event.preventDefault();
+      if (writeLock) return;
+      const fields = readFields("field-");
+      const problem = validate(fields, "field-");
+      if (problem) {
+        showFormError("#form-error", problem);
+        return;
+      }
+      clearInvalid();
+      $("#form-error").textContent = "";
+      writeLock = true;
+      const button = $("#add-btn");
+      const label = button.querySelector("span");
+      button.disabled = true;
+      label.textContent = "Adding…";
+      try {
+        if (mode === "sandbox") {
+          const task = { ...toPayload(fields, false), id: uid() };
+          sandboxTasks.unshift(task);
+          tasks = sandboxTasks;
+          persistSandbox();
+          flashId = task.id;
+          finishAdd(task, "Task added");
+        } else {
+          const ref = await addDoc(collection(db, COLLECTION), toPayload(fields, true));
+          flashId = ref.id;
+          finishAdd({ ...fields, id: ref.id, monthKey: fields.date.slice(0, 7) }, "Task added");
+        }
+      } catch (err) {
+        toast(explainFirebaseError(err), "error");
+      } finally {
+        writeLock = false;
+        button.disabled = false;
+        label.textContent = "Add Task";
+      }
+    }
+    function finishAdd(task, message) {
+      rememberName(task.teamMember, false);
+      lastAppliedName = task.teamMember;
+      $("#field-desc").value = "";
+      $("#field-ticket").value = "";
+      $("#field-status").value = "In Progress";
+      boardKey = "";
+      rebuildMonthOptions();
+      if ([...$("#filter-month").options].some((option) => option.value === task.monthKey)) {
+        $("#filter-month").value = task.monthKey;
+      }
+      renderFromData();
+      const visible = getVisible();
+      toast(visible.some((item) => item.id === task.id) ? message : "Task added. Clear filters to see it.");
+      $("#field-desc").focus();
+    }
+
+    async function updateStatus(id, status) {
+      if (!STATUSES.includes(status)) return;
+      if (mode === "sandbox") {
+        const task = sandboxTasks.find((item) => item.id === id);
+        if (!task || task.status === status) return;
+        task.status = status;
+        task.updatedAt = Date.now();
+        tasks = sandboxTasks;
+        persistSandbox();
+        boardKey = "";
+        renderFromData();
+        toast("Status updated");
+        return;
+      }
+      try {
+        await updateDoc(doc(db, COLLECTION, id), { status, updatedAt: serverTimestamp() });
+        toast("Status updated");
+      } catch (err) {
+        boardKey = "";
+        renderView();
+        toast(explainFirebaseError(err), "error");
+      }
+    }
+
+    function openEdit(id) {
+      const task = tasks.find((item) => item.id === id);
+      if (!task) return;
+      editingId = id;
+      $("#edit-date").value = task.date;
+      $("#edit-member").value = task.teamMember;
+      $("#edit-module").value = task.module;
+      $("#edit-ticket").value = task.ticketId;
+      $("#edit-type").value = task.workType;
+      $("#edit-status").value = task.status;
+      $("#edit-desc").value = task.description;
+      $("#edit-error").textContent = "";
+      clearInvalid();
+      openModal("#edit");
+      $("#edit-desc").focus();
+    }
+    async function saveEdit(event) {
+      event.preventDefault();
+      const fields = readFields("edit-");
+      const problem = validate(fields, "edit-");
+      if (problem) {
+        showFormError("#edit-error", problem);
+        return;
+      }
+      const id = editingId;
+      const button = $("#edit-save");
+      button.disabled = true;
+      try {
+        if (mode === "sandbox") {
+          const index = sandboxTasks.findIndex((task) => task.id === id);
+          if (index < 0) throw new Error("That task is no longer on the board.");
+          sandboxTasks[index] = { ...sandboxTasks[index], ...toPayload(fields, false) };
+          tasks = sandboxTasks;
+          persistSandbox();
+        } else {
+          await updateDoc(doc(db, COLLECTION, id), toPayload(fields, true));
+        }
+        flashId = id;
+        boardKey = "";
+        closeModal("#edit");
+        if (fields.date.slice(0, 7) !== $("#filter-month").value) {
+          rebuildMonthOptions();
+          $("#filter-month").value = fields.date.slice(0, 7);
+        }
+        renderFromData();
+        toast("Task updated");
+      } catch (err) {
+        $("#edit-error").textContent = explainFirebaseError(err);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function confirmDelete(id) {
+      const task = tasks.find((item) => item.id === id);
+      if (!task) return;
+      const blurb = clip(task.description, 160);
+      askConfirm({
+        title: "Delete this task?",
+        body: `"${blurb}"`,
+        confirmLabel: "Delete task",
+        danger: true,
+        onConfirm: () => removeTask(id),
+      });
+    }
+    async function removeTask(id) {
+      if (mode === "sandbox") {
+        sandboxTasks = sandboxTasks.filter((task) => task.id !== id);
+        tasks = sandboxTasks;
+        persistSandbox();
+        boardKey = "";
+        renderFromData();
+        toast("Task removed");
+        return;
+      }
+      await deleteDoc(doc(db, COLLECTION, id));
+      toast("Task removed");
+    }
+    function confirmReset() {
+      askConfirm({
+        title: "Reset sample data?",
+        body: "Sandbox tasks return to the sample month.",
+        confirmLabel: "Reset sample data",
+        danger: true,
+        onConfirm: () => {
+          sandboxTasks = buildSeed();
+          persistSandbox();
+          if (mode === "sandbox") {
+            tasks = sandboxTasks.slice();
+            boardKey = "";
+            $("#filter-member").value = "";
+            $("#filter-status").value = "";
+            $("#filter-type").value = "";
+            $("#filter-search").value = "";
+            renderFromData();
+            $("#filter-month").value = currentMonthKey();
+            boardKey = "";
+            renderView();
+          }
+          toast("Sample data restored");
+        },
+      });
+    }
+
+    function askConfirm(options) {
+      $("#confirm-title").textContent = options.title;
+      $("#confirm-body").textContent = options.body;
+      const ok = $("#confirm-ok");
+      ok.textContent = options.confirmLabel;
+      ok.classList.toggle("btn-danger", !!options.danger);
+      ok.classList.toggle("btn-primary", !options.danger);
+      pendingConfirm = options.onConfirm;
+      openModal("#confirm");
+      $("#confirm-cancel").focus();
+    }
+
+    function syncOverlay() {
+      const locked = ["#settings", "#edit", "#confirm", "#drawer-root"].some((sel) => !$(sel).hidden);
+      document.body.classList.toggle("overflow-hidden", locked);
+      ["header", "#main"].forEach((sel) => {
+        const el = $(sel);
+        if (el) el.toggleAttribute("inert", locked);
+      });
+    }
+    function openModal(sel) {
+      const pending = hideTimers.get(sel);
+      if (pending) clearTimeout(pending);
+      focusStack.push(document.activeElement);
+      hideNamePop();
+      const el = $(sel);
+      el.hidden = false;
+      requestAnimationFrame(() => el.classList.add("is-open"));
+      syncOverlay();
+    }
+    function closeModal(sel) {
+      const el = $(sel);
+      el.classList.remove("is-open");
+      const timer = setTimeout(() => {
+        el.hidden = true;
+        syncOverlay();
+      }, 170);
+      hideTimers.set(sel, timer);
+      const previous = focusStack.pop();
+      if (previous && previous.isConnected) {
+        setTimeout(() => { try { previous.focus(); } catch { /* ignore */ } }, 180);
+      }
+      syncOverlay();
+    }
+    function openDrawer() {
+      const root = $("#drawer-root");
+      const pending = hideTimers.get("#drawer-root");
+      if (pending) clearTimeout(pending);
+      focusStack.push(document.activeElement);
+      hideNamePop();
+      root.hidden = false;
+      requestAnimationFrame(() => root.classList.add("is-open"));
+      renderView();
+      syncOverlay();
+      $("#drawer-close").focus();
+    }
+    function closeDrawer() {
+      const root = $("#drawer-root");
+      root.classList.remove("is-open");
+      const timer = setTimeout(() => {
+        root.hidden = true;
+        syncOverlay();
+      }, 220);
+      hideTimers.set("#drawer-root", timer);
+      const previous = focusStack.pop();
+      if (previous && previous.isConnected) setTimeout(() => previous.focus(), 230);
+      syncOverlay();
+    }
+    function closeTop() {
+      if (!$("#confirm").hidden) { closeModal("#confirm"); pendingConfirm = null; return; }
+      if (!$("#edit").hidden) { closeModal("#edit"); return; }
+      if (!$("#settings").hidden) { closeSettings(); return; }
+      if (!$("#drawer-root").hidden) { closeDrawer(); return; }
+      hideNamePop();
+    }
+
+    function setSandboxToggle(on) {
+      sandboxPref = on;
+      const button = $("#sandbox-toggle");
+      button.setAttribute("aria-checked", on ? "true" : "false");
+      button.classList.toggle("is-on", on);
+      const save = $("#settings-save");
+      save.textContent = on ? "Save" : "Connect";
+    }
+    function syncSettingsCopy() {
+      $("#settings-title").textContent = "Settings";
+      setSandboxToggle(sandboxPref);
+    }
+    function showSettingsError(message) {
+      $("#settings-error").textContent = message;
+    }
+    function formConfig() {
+      const cfg = {};
+      CONFIG_KEYS.forEach((key) => {
+        const value = $(`#cfg-${key}`).value.trim();
+        if (value) cfg[key] = value;
+      });
+      return cfg;
+    }
+    function fillConfigForm(cfg) {
+      CONFIG_KEYS.forEach((key) => {
+        $(`#cfg-${key}`).value = cfg && cfg[key] ? cfg[key] : "";
+      });
+    }
+    function openSettings() {
+      $("#settings-name").value = myName;
+      fillConfigForm(readConfigRaw());
+      sandboxPref = mode !== "live";
+      $("#settings-error").textContent = "";
+      syncSettingsCopy();
+      openModal("#settings");
+      $("#settings-name").focus();
+    }
+    function closeSettings() {
+      const typed = $("#settings-name").value.trim();
+      if (typed.length >= 2) rememberName(typed, true);
+      store.set(LS.setup, "1");
+      closeModal("#settings");
+      renderView();
+    }
+    async function applySettings() {
+      const typed = $("#settings-name").value.trim();
+      if (typed && typed.length < 2) {
+        showSettingsError("Use at least 2 letters in your name.");
+        $("#settings-name").focus();
+        return;
+      }
+      if (typed) rememberName(typed, true);
+      const cfg = formConfig();
+      if (Object.keys(cfg).length) store.set(LS.config, JSON.stringify(cfg));
+      showSettingsError("");
+      if (sandboxPref) {
+        store.set(LS.mode, "sandbox");
+        enterSandbox();
+        closeSettings();
+        toast("Sandbox mode is on");
+        return;
+      }
+      if (!usableConfig(cfg)) {
+        showSettingsError("Add the apiKey, projectId, and appId from your Firebase web app.");
+        $("#cfg-apiKey").focus();
+        return;
+      }
+      const save = $("#settings-save");
+      save.disabled = true;
+      save.textContent = "Connecting…";
+      try {
+        await enterLive(cfg);
+        store.set(LS.mode, "live");
+        closeSettings();
+        toast("Live sync is on");
+      } catch (err) {
+        setSandboxToggle(true);
+        showSettingsError(explainFirebaseError(err));
+      } finally {
+        save.disabled = false;
+      }
+    }
+
+    function tryParseFirebaseSnippet(text) {
+      const found = {};
+      const source = String(text || "");
+      CONFIG_KEYS.forEach((key) => {
+        const idx = source.indexOf(key);
+        if (idx < 0) return;
+        const match = source.slice(idx + key.length).match(/^\s*["']?\s*[:=]\s*["']([^"']+)["']/);
+        if (match) found[key] = match[1];
+      });
+      return Object.keys(found).length >= 2 ? found : null;
+    }
+
+    function setView(next) {
+      viewMode = next === "table" ? "table" : "cards";
+      store.set(LS.view, viewMode);
+      $("#view-cards").setAttribute("aria-pressed", viewMode === "cards" ? "true" : "false");
+      $("#view-table").setAttribute("aria-pressed", viewMode === "table" ? "true" : "false");
+      boardKey = "";
+      renderView();
+    }
+    function setFormOpen(open) {
+      $("#form-body").hidden = !open;
+      $("#form-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+      store.set(LS.formOpen, open ? "1" : "0");
+    }
+    function clearFilters() {
+      $("#filter-member").value = "";
+      $("#filter-status").value = "";
+      $("#filter-type").value = "";
+      $("#filter-search").value = "";
+      renderView();
+    }
+    function hideNamePop() {
+      $("#name-pop").hidden = true;
+    }
+    function saveNameFromPop() {
+      const name = $("#name-input").value.trim();
+      if (name.length < 2) {
+        toast("Enter at least 2 letters.", "error");
+        return;
+      }
+      rememberName(name, true);
+      hideNamePop();
+      renderView();
+      toast("Name saved");
+    }
+    function setReportTab(name) {
+      reportTab = name;
+      ["summary", "email", "csv"].forEach((tab) => {
+        $(`#tab-${tab}`).hidden = tab !== name;
+      });
+      $$("[data-tab]").forEach((btn) => {
+        const on = btn.dataset.tab === name;
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+    async function copyText(text, message) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        area.remove();
+        if (!ok) {
+          toast("Select the preview and copy it.", "error");
+          return;
+        }
+      }
+      toast(message);
+    }
+    function downloadCsv(csv, monthKey) {
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `sidekick-work-${monthKey}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast(`Downloaded sidekick-work-${monthKey}.csv`);
+    }
+    function reportBundle() {
+      const filters = currentFilters();
+      const visible = getVisible(filters);
+      const label = monthLabel(filters.month);
+      return { filters, visible, label, markdown: buildMarkdown(visible, label, filters), email: buildEmail(visible, label, filters), csv: buildCsv(visible) };
+    }
+
+    function typingTarget(target) {
+      if (!target) return false;
+      const tag = target.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+    }
+
+    function bindEvents() {
+      $("#task-form").addEventListener("submit", onAdd);
+      $("#field-desc").addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+          event.preventDefault();
+          $("#task-form").requestSubmit();
+        }
+      });
+      $("#form-toggle").addEventListener("click", () => {
+        setFormOpen($("#form-body").hidden);
+      });
+      ["#filter-month", "#filter-member", "#filter-status", "#filter-type"].forEach((sel) => {
+        $(sel).addEventListener("change", renderView);
+      });
+      $("#filter-search").addEventListener("input", renderView);
+      $("#clear-filters").addEventListener("click", clearFilters);
+      $("#view-cards").addEventListener("click", () => setView("cards"));
+      $("#view-table").addEventListener("click", () => setView("table"));
+      $("#stats").addEventListener("click", (event) => {
+        const card = event.target.closest("[data-stat]");
+        if (!card) return;
+        const select = $("#filter-status");
+        select.value = select.value === card.dataset.stat ? "" : card.dataset.stat;
+        renderView();
+      });
+      $("#board").addEventListener("change", (event) => {
+        const select = event.target.closest("[data-status-for]");
+        if (!select) return;
+        updateStatus(select.dataset.statusFor, select.value);
+      });
+      $("#board").addEventListener("click", (event) => {
+        const editBtn = event.target.closest("[data-edit]");
+        if (editBtn) { openEdit(editBtn.dataset.edit); return; }
+        const deleteBtn = event.target.closest("[data-delete]");
+        if (deleteBtn) { confirmDelete(deleteBtn.dataset.delete); return; }
+        const action = event.target.closest("[data-action]");
+        if (!action) return;
+        if (action.dataset.action === "settings") openSettings();
+        if (action.dataset.action === "reset") confirmReset();
+        if (action.dataset.action === "clear") clearFilters();
+      });
+      $("#open-report").addEventListener("click", openDrawer);
+      $("#drawer-close").addEventListener("click", closeDrawer);
+      $("#open-settings").addEventListener("click", openSettings);
+      $("#sync-banner-settings").addEventListener("click", openSettings);
+      $("#settings-save").addEventListener("click", applySettings);
+      $("#reset-demo").addEventListener("click", confirmReset);
+      $("#sandbox-toggle").addEventListener("click", () => {
+        setSandboxToggle(!sandboxPref);
+        showSettingsError("");
+      });
+      $("#copy-rules").addEventListener("click", () => copyText(RULES, "Firestore rules copied"));
+      $("#settings").addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && (event.target.tagName === "INPUT" || event.target.tagName === "SELECT")) {
+          event.preventDefault();
+          applySettings();
+        }
+      });
+      $$(".cfg").forEach((input) => {
+        input.addEventListener("paste", (event) => {
+          const text = event.clipboardData?.getData("text") || "";
+          const parsed = tryParseFirebaseSnippet(text);
+          if (!parsed) return;
+          event.preventDefault();
+          CONFIG_KEYS.forEach((key) => {
+            if (parsed[key]) $(`#cfg-${key}`).value = parsed[key];
+          });
+          toast("Firebase config filled");
+        });
+      });
+      $("#edit-form").addEventListener("submit", saveEdit);
+      $("#confirm-cancel").addEventListener("click", () => {
+        pendingConfirm = null;
+        closeModal("#confirm");
+      });
+      $("#confirm-ok").addEventListener("click", async () => {
+        const fn = pendingConfirm;
+        pendingConfirm = null;
+        const ok = $("#confirm-ok");
+        ok.disabled = true;
+        try {
+          if (fn) await fn();
+          if (!$("#confirm").hidden) closeModal("#confirm");
+        } catch (err) {
+          toast(explainFirebaseError(err), "error");
+          if (!$("#confirm").hidden) closeModal("#confirm");
+        } finally {
+          ok.disabled = false;
+        }
+      });
+      document.addEventListener("click", (event) => {
+        const dismiss = event.target.closest("[data-dismiss]");
+        if (dismiss && event.target === dismiss) {
+          const name = dismiss.dataset.dismiss;
+          if (name === "settings") closeSettings();
+          else if (name === "edit") closeModal("#edit");
+          else if (name === "confirm") { pendingConfirm = null; closeModal("#confirm"); }
+          else if (name === "drawer") closeDrawer();
+          return;
+        }
+        if (!$("#name-pop").hidden && !event.target.closest("#who-wrap")) hideNamePop();
+      });
+      $("#who-btn").addEventListener("click", () => {
+        const pop = $("#name-pop");
+        if (pop.hidden) {
+          $("#name-input").value = myName;
+          pop.hidden = false;
+          $("#name-input").focus();
+        } else hideNamePop();
+      });
+      $("#name-cancel").addEventListener("click", hideNamePop);
+      $("#name-save").addEventListener("click", saveNameFromPop);
+      $("#name-input").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          saveNameFromPop();
+        }
+      });
+      $$("[data-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => setReportTab(btn.dataset.tab));
+      });
+      $("#btn-csv").addEventListener("click", () => {
+        const bundle = reportBundle();
+        if (!bundle.visible.length) return;
+        downloadCsv(bundle.csv, bundle.filters.month);
+      });
+      $("#btn-md").addEventListener("click", () => {
+        const bundle = reportBundle();
+        if (!bundle.visible.length) return;
+        copyText(bundle.markdown, "Monthly summary copied");
+      });
+      $("#btn-email").addEventListener("click", () => {
+        const bundle = reportBundle();
+        if (!bundle.visible.length) return;
+        copyText(bundle.email, "Manager email copied");
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeTop();
+          return;
+        }
+        if (event.key === "/" && !typingTarget(event.target) && $("#drawer-root").hidden && $("#settings").hidden && $("#edit").hidden && $("#confirm").hidden) {
+          event.preventDefault();
+          $("#filter-search").focus();
+        }
+      });
+      document.addEventListener("input", (event) => {
+        if (event.target.classList?.contains("is-invalid")) {
+          event.target.classList.remove("is-invalid");
+          event.target.removeAttribute("aria-invalid");
+        }
+      });
+      window.addEventListener("offline", () => {
+        if (mode === "live") showSyncBanner("Offline. Live updates resume when you reconnect.");
+      });
+      window.addEventListener("online", () => {
+        if (mode === "live" && phase === "ready") hideSyncBanner();
+      });
+    }
+
+    function init() {
+      window.__sidekickBooted = true;
+      const boot = $("#boot-error");
+      if (boot) boot.hidden = true;
+      myName = (store.get(LS.name) || "").trim();
+      viewMode = store.get(LS.view) === "table" ? "table" : "cards";
+      sandboxTasks = loadOrSeed();
+      const cfg = readConfigRaw();
+      const wantLive = store.get(LS.mode) === "live" && usableConfig(cfg);
+      mode = wantLive ? "live" : "sandbox";
+      phase = wantLive ? "connecting" : "ready";
+      tasks = wantLive ? [] : sandboxTasks.slice();
+      $("#field-date").value = todayISO();
+      $("#field-status").value = "In Progress";
+      if (myName) {
+        $("#field-member").value = myName;
+        lastAppliedName = myName;
+      }
+      $("#view-cards").setAttribute("aria-pressed", viewMode === "cards" ? "true" : "false");
+      $("#view-table").setAttribute("aria-pressed", viewMode === "table" ? "true" : "false");
+      bindEvents();
+      renderFromData();
+      if (!store.get(LS.setup)) openSettings();
+      if (wantLive) {
+        enterLive(cfg).catch((err) => toast(explainFirebaseError(err), "error"));
+      }
+      icons();
+    }
+
+    try {
+      init();
+    } catch (err) {
+      window.__sidekickBooted = true;
+      const boot = document.getElementById("boot-error");
+      if (boot) {
+        boot.hidden = false;
+        const paragraph = boot.querySelector("p");
+        if (paragraph) paragraph.textContent = err && err.message ? err.message : "Sidekick hit an unexpected error while starting.";
+      }
+    }
+  </script>
+  <script>
+    setTimeout(function () {
+      if (!window.__sidekickBooted) {
+        var el = document.getElementById("boot-error");
+        if (el) el.hidden = false;
+      }
+    }, 12000);
+  </script>
+</body>
+</html>
