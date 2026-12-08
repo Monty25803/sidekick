@@ -41,10 +41,7 @@
       margin: 0;
       font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
       color: var(--ink);
-      background:
-        radial-gradient(1000px 480px at -10% -20%, rgba(245, 158, 11, 0.18), transparent 55%),
-        radial-gradient(900px 440px at 110% -10%, rgba(13, 148, 136, 0.14), transparent 50%),
-        var(--sand);
+      background: #f3f4f6;
     }
     ::selection { background: #fde68a; color: var(--navy); }
     :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
@@ -77,13 +74,13 @@
       height: 52px;
       display: block;
       border-radius: 16px;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
-      animation: floaty 4.8s ease-in-out infinite;
     }
-    @keyframes floaty {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-2px); }
+    .header-actions .btn-soft {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border-color: transparent;
     }
+    .header-actions .btn-soft:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); color: white; }
 
     .who-wrap { position: relative; }
     .who-btn, .conn-pill, .icon-btn, .btn, .view-btn, .tab, .switch {
@@ -168,10 +165,10 @@
 
     .wrap { max-width: 80rem; margin: 0 auto; padding: 1.15rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
     .panel {
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(231, 229, 228, 0.95);
-      border-radius: 1.35rem;
-      box-shadow: 0 1px 2px rgba(30, 27, 75, 0.04), 0 12px 32px rgba(30, 27, 75, 0.05);
+      background: white;
+      border: 1px solid #e6e8ee;
+      border-radius: 1rem;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
       padding: 1rem 1.05rem 1.1rem;
     }
     .section-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
@@ -186,10 +183,10 @@
     .stat-card {
       text-align: left;
       background: white;
-      border-radius: 1.15rem;
+      border-radius: 1rem;
       padding: 0.9rem 1rem 0.85rem;
-      border: 1px solid rgba(231, 229, 228, 0.95);
-      box-shadow: 0 1px 2px rgba(30, 27, 75, 0.04), 0 10px 24px rgba(30, 27, 75, 0.05);
+      border: 1px solid #e6e8ee;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
       color: inherit;
       cursor: pointer;
     }
@@ -237,13 +234,17 @@
     .lbl { display: block; margin-bottom: 0.3rem; font-size: 0.75rem; font-weight: 800; color: #44403c; }
     .field, .field-area {
       width: 100%;
-      border-radius: 0.85rem;
-      border: 1px solid #e7e5e4;
+      border-radius: 0.7rem;
+      border: 1px solid #e4e4e7;
       background: #fff;
       color: var(--ink);
       padding: 0.62rem 0.75rem;
       font-size: 0.92rem;
-      box-shadow: 0 1px 1px rgba(28, 25, 23, 0.03);
+    }
+    .field:focus, .field-area:focus {
+      outline: none;
+      border-color: #a5b4fc;
+      box-shadow: 0 0 0 3px rgba(49, 46, 129, 0.12);
     }
     .field-area { min-height: 5.4rem; resize: vertical; line-height: 1.45; }
     .field.search { padding-left: 2.4rem; }
@@ -321,9 +322,9 @@
       position: relative;
       overflow: hidden;
       background: white;
-      border-radius: 1.15rem;
-      border: 1px solid rgba(231, 229, 228, 0.95);
-      box-shadow: 0 1px 2px rgba(30, 27, 75, 0.04), 0 10px 24px rgba(30, 27, 75, 0.05);
+      border-radius: 1rem;
+      border: 1px solid #e6e8ee;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
       padding: 0.95rem 1rem 0.85rem 1.15rem;
     }
     .stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
@@ -464,7 +465,7 @@
       right: 0;
       height: 100%;
       width: min(100%, 34rem);
-      background: #fffdfb;
+      background: white;
       box-shadow: -16px 0 50px rgba(30, 27, 75, 0.18);
       transform: translateX(104%);
       transition: transform 220ms ease;
@@ -546,15 +547,16 @@
       max-height: min(92vh, 900px);
       overflow: auto;
       background: white;
-      border-radius: 1.4rem;
-      padding: 1.2rem 1.2rem 1.1rem;
-      box-shadow: 0 24px 80px rgba(30, 27, 75, 0.28);
+      border: 1px solid #e6e8ee;
+      border-radius: 1.1rem;
+      padding: 1.15rem 1.2rem 1.1rem;
+      box-shadow: 0 24px 70px rgba(30, 27, 75, 0.22);
       transform: translateY(8px);
       transition: transform 160ms ease;
     }
     .modal-root.is-open .modal-card { transform: none; }
     .modal-card.narrow { width: min(100%, 28rem); }
-    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; padding-bottom: 0.85rem; border-bottom: 1px solid #f1f1f4; }
     .modal-head h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.03em; color: var(--navy); }
     .switch {
       width: 2.75rem;
@@ -655,40 +657,80 @@
       z-index: 70;
       display: grid;
       place-items: center;
-      padding: 1.25rem;
-      background:
-        radial-gradient(900px 420px at 0% 0%, rgba(245, 158, 11, 0.22), transparent 55%),
-        radial-gradient(800px 380px at 100% 0%, rgba(13, 148, 136, 0.16), transparent 50%),
-        var(--sand);
+      padding: 1.5rem;
+      background: #e7e9ee;
+    }
+    .auth-shell {
+      width: min(100%, 920px);
+      min-height: 540px;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      background: white;
+      border: 1px solid #e6e8ee;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(30, 27, 75, 0.16);
+    }
+    .auth-aside {
+      background: var(--navy);
+      color: white;
+      padding: 2.4rem 2rem;
+      display: flex;
+      align-items: flex-end;
+      position: relative;
+    }
+    .auth-aside::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #f59e0b, #fb7185, #2dd4bf);
     }
     .auth-card {
-      width: min(100%, 26rem);
+      width: auto;
       background: white;
-      border-radius: 1.4rem;
-      padding: 1.35rem 1.25rem 1.1rem;
-      box-shadow: 0 18px 50px rgba(30, 27, 75, 0.12);
+      border-radius: 0;
+      padding: 2.4rem 2.1rem;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
-    .auth-brand { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
-    .auth-brand h2 { margin: 0; color: var(--navy); font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; }
-    .auth-mark { width: 52px; height: 52px; display: block; border-radius: 16px; }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin-bottom: 0.85rem; background: #f5f5f4; padding: 0.25rem; border-radius: 0.85rem; }
+    .auth-brand { display: flex; align-items: center; gap: 0.85rem; }
+    .auth-brand h2 { margin: 0; color: white; font-size: 1.7rem; font-weight: 700; letter-spacing: -0.04em; }
+    .auth-brand p { margin: 0.3rem 0 0; color: #c7d2fe; font-size: 0.92rem; font-weight: 500; }
+    .auth-kicker { margin: 0 0 1.15rem; color: #78716c; font-size: 0.92rem; font-weight: 500; }
+    .auth-mark { width: 56px; height: 56px; display: block; border-radius: 16px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin-bottom: 1.15rem; background: #f4f4f5; padding: 0.22rem; border-radius: 0.8rem; }
     .auth-tab {
       border: 0;
       background: transparent;
-      border-radius: 0.65rem;
-      padding: 0.45rem 0.6rem;
-      font-weight: 800;
+      border-radius: 0.62rem;
+      padding: 0.5rem 0.6rem;
+      font-weight: 700;
       color: #57534e;
       cursor: pointer;
     }
     .auth-tab.is-on { background: white; color: var(--navy); box-shadow: 0 1px 2px rgba(30, 27, 75, 0.08); }
-    .auth-card .stack-field { margin-top: 0.65rem; }
-    .auth-card .btn-block { margin-top: 0.85rem; }
-    .auth-links { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.35rem; }
-    .auth-links button { background: none; border: 0; color: var(--indigo); font-weight: 700; cursor: pointer; padding: 0.35rem 0; }
-    .wait-card { text-align: center; padding: 0.4rem 0.2rem 0.2rem; }
-    .wait-card h2 { margin: 0; color: var(--navy); font-size: 1.25rem; }
-    .wait-card p { margin: 0.45rem 0 0; color: #57534e; font-weight: 650; }
+    .auth-card .stack-field { margin-top: 0.75rem; }
+    .auth-card .field { padding: 0.72rem 0.85rem; background: #fafafa; }
+    .auth-card .field:focus { background: white; }
+    .auth-card .btn-block { margin-top: 1.1rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .auth-links { display: flex; justify-content: flex-end; margin-top: 0.85rem; }
+    .auth-links button { background: none; border: 0; color: #57534e; font-weight: 600; font-size: 0.84rem; cursor: pointer; padding: 0.2rem 0; }
+    .auth-links button:hover { color: var(--navy); }
+    .wait-card { text-align: left; padding: 0.2rem 0; }
+    .wait-card h2 { margin: 0; color: var(--navy); font-size: 1.35rem; letter-spacing: -0.03em; }
+    .wait-card p { margin: 0.4rem 0 0; color: #57534e; font-weight: 600; }
+    .wait-card .btn { margin-top: 1.25rem; }
+    @media (max-width: 760px) {
+      .auth-gate { padding: 0.75rem; align-items: start; }
+      .auth-shell { grid-template-columns: 1fr; min-height: 0; }
+      .auth-aside { padding: 1.25rem 1.15rem; align-items: center; }
+      .auth-card { padding: 1.35rem 1.15rem 1.2rem; }
+    }
     .people-row {
       display: flex;
       align-items: center;
@@ -714,64 +756,70 @@
     <p style="margin:0.45rem 0 0;line-height:1.45;">Check the connection and refresh.</p>
   </div>
   <div id="auth-gate" class="auth-gate" hidden>
-    <div class="auth-card">
-      <div class="auth-brand">
-        <svg class="auth-mark" viewBox="0 0 80 80" aria-hidden="true">
-          <rect width="80" height="80" rx="18" fill="#1E1B4B" />
-          <rect x="22" y="16" width="36" height="28" rx="14" fill="#FBBF24" />
-          <rect x="27.5" y="21" width="25" height="18" rx="9" fill="#FFF7ED" />
-          <circle cx="35" cy="29" r="2.35" fill="#1E1B4B" />
-          <circle cx="45" cy="29" r="2.35" fill="#1E1B4B" />
-          <path d="M36 34.2c1.1 1.5 2.3 2.2 4 2.2s2.9-.7 4-2.2" stroke="#1E1B4B" stroke-width="1.5" stroke-linecap="round" fill="none" />
-          <path d="M40 43c-8 1.2-14 6.5-12.2 14.2C29.5 64.5 34 70 40 71.2 46 70 50.5 64.5 52.2 57.2 54 49.5 48 44.2 40 43z" fill="#F59E0B" />
-          <circle cx="40" cy="58.5" r="7.1" fill="#0D9488" />
-          <path d="M36.6 58.6l2.5 2.5 4.8-5.1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <h2>Sidekick</h2>
-      </div>
-      <div id="auth-forms">
-        <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab is-on" id="tab-login" role="tab" aria-selected="true">Log in</button>
-          <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">Register</button>
+    <div class="auth-shell">
+      <aside class="auth-aside">
+        <div class="auth-brand">
+          <svg class="auth-mark" viewBox="0 0 80 80" aria-hidden="true">
+            <rect width="80" height="80" rx="18" fill="#312E81" />
+            <rect x="22" y="16" width="36" height="28" rx="14" fill="#FBBF24" />
+            <rect x="27.5" y="21" width="25" height="18" rx="9" fill="#FFF7ED" />
+            <circle cx="35" cy="29" r="2.35" fill="#1E1B4B" />
+            <circle cx="45" cy="29" r="2.35" fill="#1E1B4B" />
+            <path d="M36 34.2c1.1 1.5 2.3 2.2 4 2.2s2.9-.7 4-2.2" stroke="#1E1B4B" stroke-width="1.5" stroke-linecap="round" fill="none" />
+            <path d="M40 43c-8 1.2-14 6.5-12.2 14.2C29.5 64.5 34 70 40 71.2 46 70 50.5 64.5 52.2 57.2 54 49.5 48 44.2 40 43z" fill="#F59E0B" />
+            <circle cx="40" cy="58.5" r="7.1" fill="#0D9488" />
+            <path d="M36.6 58.6l2.5 2.5 4.8-5.1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div>
+            <h2>Sidekick</h2>
+            <p>Your Team's Work Companion</p>
+          </div>
         </div>
-        <form id="login-form">
-          <div class="stack-field">
-            <label class="lbl" for="login-email">Email</label>
-            <input class="field" id="login-email" type="email" autocomplete="username" required />
+      </aside>
+      <div class="auth-card">
+        <div id="auth-forms">
+          <p class="auth-kicker" id="auth-kicker">Sign in to the team board.</p>
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab is-on" id="tab-login" role="tab" aria-selected="true">Log in</button>
+            <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">Register</button>
           </div>
-          <div class="stack-field">
-            <label class="lbl" for="login-password">Password</label>
-            <input class="field" id="login-password" type="password" autocomplete="current-password" minlength="6" required />
+          <form id="login-form">
+            <div class="stack-field">
+              <label class="lbl" for="login-email">Email</label>
+              <input class="field" id="login-email" type="email" autocomplete="username" required />
+            </div>
+            <div class="stack-field">
+              <label class="lbl" for="login-password">Password</label>
+              <input class="field" id="login-password" type="password" autocomplete="current-password" minlength="6" required />
+            </div>
+            <p class="form-error" id="login-error" role="alert"></p>
+            <button type="submit" class="btn btn-primary btn-block" id="login-submit">Log in</button>
+          </form>
+          <form id="register-form" hidden>
+            <div class="stack-field">
+              <label class="lbl" for="reg-name">Name</label>
+              <input class="field" id="reg-name" maxlength="60" autocomplete="name" required />
+            </div>
+            <div class="stack-field">
+              <label class="lbl" for="reg-email">Email</label>
+              <input class="field" id="reg-email" type="email" autocomplete="email" required />
+            </div>
+            <div class="stack-field">
+              <label class="lbl" for="reg-password">Password</label>
+              <input class="field" id="reg-password" type="password" autocomplete="new-password" minlength="6" required />
+            </div>
+            <p class="form-error" id="reg-error" role="alert"></p>
+            <button type="submit" class="btn btn-primary btn-block" id="reg-submit">Create account</button>
+          </form>
+          <div class="auth-links">
+            <button type="button" id="forgot-password">Forgot password</button>
           </div>
-          <p class="form-error" id="login-error" role="alert"></p>
-          <button type="submit" class="btn btn-primary btn-block" id="login-submit">Log in</button>
-        </form>
-        <form id="register-form" hidden>
-          <div class="stack-field">
-            <label class="lbl" for="reg-name">Name</label>
-            <input class="field" id="reg-name" maxlength="60" autocomplete="name" required />
-          </div>
-          <div class="stack-field">
-            <label class="lbl" for="reg-email">Email</label>
-            <input class="field" id="reg-email" type="email" autocomplete="email" required />
-          </div>
-          <div class="stack-field">
-            <label class="lbl" for="reg-password">Password</label>
-            <input class="field" id="reg-password" type="password" autocomplete="new-password" minlength="6" required />
-          </div>
-          <p class="form-error" id="reg-error" role="alert"></p>
-          <button type="submit" class="btn btn-primary btn-block" id="reg-submit">Create account</button>
-        </form>
-        <div class="auth-links">
-          <button type="button" id="forgot-password">Forgot password</button>
-          <button type="button" id="auth-setup">Setup</button>
-          <button type="button" id="auth-sample">Sample data</button>
         </div>
-      </div>
-      <div id="auth-wait" class="wait-card" hidden>
-        <h2 id="auth-wait-title">Waiting for approval</h2>
-        <p id="auth-wait-copy"></p>
-        <button type="button" class="btn btn-ghost btn-block" id="auth-signout">Sign out</button>
+        <div id="auth-wait" class="wait-card" hidden>
+          <h2 id="auth-wait-title">Waiting for approval</h2>
+          <p id="auth-wait-copy"></p>
+          <button type="button" class="btn btn-soft" id="auth-signout">Sign out</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1686,6 +1734,8 @@ service cloud.firestore {
       $("#tab-login").setAttribute("aria-selected", login ? "true" : "false");
       $("#tab-register").setAttribute("aria-selected", login ? "false" : "true");
       $("#forgot-password").hidden = !login;
+      const kicker = $("#auth-kicker");
+      if (kicker) kicker.textContent = login ? "Sign in to the team board." : "Request access. An admin approves new accounts.";
     }
     function setAccess(next) {
       access = next;
@@ -2999,13 +3049,6 @@ service cloud.firestore {
       $("#copy-rules").addEventListener("click", () => copyText($("#rules-text").textContent, "Firestore rules copied"));
       $("#tab-login").addEventListener("click", () => showAuthTab("login"));
       $("#tab-register").addEventListener("click", () => showAuthTab("register"));
-      $("#auth-setup").addEventListener("click", openSettings);
-      $("#auth-sample").addEventListener("click", () => {
-        store.set(LS.setup, "1");
-        store.set(LS.mode, "sandbox");
-        enterSandbox();
-        setAccess("ready");
-      });
       $("#login-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         $("#login-error").textContent = "";
