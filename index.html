@@ -1299,6 +1299,15 @@ service cloud.firestore {
       admin: "sidekick_admin_email",
     };
     const CONFIG_KEYS = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
+    const PUBLISHED_ADMIN = "deviprasan25803@gmail.com";
+    const PUBLISHED_CONFIG = {
+      apiKey: "AIzaSyBMojJrztuBm524AxJoglRfBWN6laIeQW8",
+      authDomain: "sidekick-team-25803.firebaseapp.com",
+      projectId: "sidekick-team-25803",
+      storageBucket: "sidekick-team-25803.firebasestorage.app",
+      messagingSenderId: "458960212787",
+      appId: "1:458960212787:web:1faa102e6661060dd2a446",
+    };
     const WORK_TYPES = ["Feature Development", "Bug Fix", "Support & Maintenance", "Testing / Deployment", "Research & Planning"];
     const STATUSES = ["In Progress", "Completed", "Blocked", "Pending Review"];
     const MODULES = ["Inventory", "Mobile App", "API", "Customer Portal", "DevOps", "Notifications", "Admin Console", "Search"];
@@ -1576,10 +1585,9 @@ service cloud.firestore {
     function readConfigRaw() {
       try {
         const parsed = JSON.parse(store.get(LS.config) || "null");
-        return parsed && typeof parsed === "object" ? parsed : null;
-      } catch {
-        return null;
-      }
+        if (parsed && parsed.apiKey && parsed.projectId && parsed.appId) return parsed;
+      } catch { /* use the shared project */ }
+      return { ...PUBLISHED_CONFIG };
     }
     function usableConfig(cfg) {
       return !!(cfg && cfg.apiKey && cfg.projectId && cfg.appId);
@@ -1652,7 +1660,7 @@ service cloud.firestore {
     }
 
     function adminEmail() {
-      return (store.get(LS.admin) || "").trim().toLowerCase();
+      return (store.get(LS.admin) || PUBLISHED_ADMIN).trim().toLowerCase();
     }
     function renderRules() {
       const node = $("#rules-text");
@@ -3183,7 +3191,7 @@ service cloud.firestore {
       viewMode = store.get(LS.view) === "table" ? "table" : "cards";
       sandboxTasks = loadOrSeed();
       const cfg = readConfigRaw();
-      const wantLive = store.get(LS.mode) === "live" && usableConfig(cfg);
+      const wantLive = store.get(LS.mode) !== "sandbox" && usableConfig(cfg);
       mode = wantLive ? "live" : "sandbox";
       phase = wantLive ? "connecting" : "ready";
       tasks = wantLive ? [] : sandboxTasks.slice();
@@ -3199,10 +3207,7 @@ service cloud.firestore {
       renderRules();
       renderFromData();
       setAccess("signed-out");
-      if (usableConfig(cfg)) {
-        mode = "live";
-        phase = "connecting";
-        tasks = [];
+      if (wantLive) {
         openFirebase(cfg).then(() => bindAuth()).catch((err) => {
           $("#login-error").textContent = explainFirebaseError(err);
         });
