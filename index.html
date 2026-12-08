@@ -160,7 +160,7 @@
       justify-content: center;
       color: #57534e;
     }
-    .icon-btn svg, .btn svg, .view-btn svg, .who-btn svg, .stat-icon svg { width: 1.05rem; height: 1.05rem; flex: none; }
+    .icon-btn svg, .btn svg, .view-btn svg, .who-btn svg, .stat-icon svg, .form-toggle svg { width: 1.05rem; height: 1.05rem; flex: none; pointer-events: none; }
     .icon-btn:hover { background: #f5f5f4; color: var(--navy); }
     .icon-btn.danger:hover { background: #fff1f2; color: #be123c; }
     .icon-btn.light { color: white; background: rgba(255, 255, 255, 0.08); }
@@ -3114,11 +3114,12 @@ service cloud.firestore {
       });
       document.addEventListener("click", (event) => {
         const dismiss = event.target.closest("[data-dismiss]");
-        if (dismiss && event.target === dismiss) {
+        if (dismiss) {
           const name = dismiss.dataset.dismiss;
           if (name === "settings") closeSettings();
           else if (name === "edit") closeModal("#edit");
           else if (name === "confirm") { pendingConfirm = null; closeModal("#confirm"); }
+          else if (name === "people") closeModal("#people");
           else if (name === "drawer") closeDrawer();
           return;
         }
