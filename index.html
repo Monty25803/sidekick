@@ -1000,6 +1000,15 @@
       <div id="approval-list" style="margin-top:0.35rem;"></div>
     </section>
 
+    <section class="panel" id="backups" hidden aria-labelledby="backups-title">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
+        <h2 class="section-title" id="backups-title" style="margin:0;">Backups</h2>
+        <button type="button" class="btn btn-primary" id="backup-now">Back up now</button>
+      </div>
+      <p class="hint" id="backup-drive-note" style="margin:0.45rem 0 0;"></p>
+      <div id="backup-list" style="margin-top:0.35rem;"></div>
+    </section>
+
     <section aria-label="Task totals">
       <div class="stat-grid" id="stats">
         <button type="button" class="stat-card" data-stat="__active" aria-pressed="false">
@@ -1410,6 +1419,7 @@ service cloud.firestore {
       getDoc,
       onSnapshot,
       serverTimestamp,
+      writeBatch,
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import {
       getAuth,
@@ -1422,6 +1432,8 @@ service cloud.firestore {
 
     const COLLECTION = "sidekick_tasks";
     const USERS = "sidekick_users";
+    const BACKUPS = "sidekick_backups";
+    const DRIVE_ACCOUNT = "deviprasana.mishra@pdcloudex.com";
     const SEED_VER = "2";
     const LS = {
       config: "sidekick_firebase_config",
@@ -1487,6 +1499,12 @@ service cloud.firestore {
         || (request.auth.uid == userId && request.auth.token.email == '${email}' && request.resource.data.role == 'admin' && request.resource.data.status == 'approved' && request.resource.data.email == resource.data.email)
       );
       allow delete: if false;
+      allow create: if isAdmin()
+        && request.resource.data.email is string
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.role in ['member', 'admin']
+        && request.resource.data.status in ['pending', 'approved', 'rejected'];
     }
     function ownName() {
       return get(/databases/$(database)/documents/sidekick_users/$(request.auth.uid)).data.name;
@@ -1498,6 +1516,9 @@ service cloud.firestore {
         && request.resource.data.teamMember.size() >= 2
         && (isAdmin() || request.resource.data.teamMember == ownName());
       allow update, delete: if isAdmin();
+    }
+    match /sidekick_backups/{backupId} {
+      allow read, write: if isAdmin();
     }
   }
 }`;
@@ -1532,6 +1553,9 @@ service cloud.firestore {
     let profileUnsub = null;
     let usersUnsub = null;
     let directory = [];
+    let backupsUnsub = null;
+    let backups = [];
+    const backupNotes = {};
     let access = "signed-out";
     let authGen = 0;
     let unsub = null;
@@ -1874,15 +1898,22 @@ service cloud.firestore {
       count.hidden = !pendingN;
       count.textContent = pendingN ? String(pendingN) : "";
       renderApprovals();
+      renderBackups();
     }
     function stopProfileWatch() {
       if (typeof profileUnsub === "function") profileUnsub();
       profileUnsub = null;
     }
+    function stopBackups() {
+      if (typeof backupsUnsub === "function") backupsUnsub();
+      backupsUnsub = null;
+      backups = [];
+    }
     function stopDirectory() {
       if (typeof usersUnsub === "function") usersUnsub();
       usersUnsub = null;
       directory = [];
+      stopBackups();
     }
     async function openFirebase(cfg) {
       if (firebaseApp && auth && db) return;
@@ -1933,8 +1964,10 @@ service cloud.firestore {
           }
           mode = "live";
           setAccess("ready");
-          if (profile.role === "admin") watchDirectory();
-          else stopDirectory();
+          if (profile.role === "admin") {
+            watchDirectory();
+            watchBackups();
+          } else stopDirectory();
           startTaskSync();
           renderIdentity();
         } else {
@@ -1978,6 +2011,155 @@ service cloud.firestore {
       $("#approval-list").innerHTML = pending.length
         ? pending.map(personRow).join("")
         : `<p class="hint" style="margin:0.7rem 0 0;">No one is waiting.</p>`;
+    }
+    function watchBackups() {
+      if (backupsUnsub || !db) return;
+      backupsUnsub = onSnapshot(collection(db, BACKUPS), (snap) => {
+        backups = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+        backups.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+        renderBackups();
+      }, (err) => {
+        toast(explainFirebaseError(err), "error");
+      });
+    }
+    function backupDateLabel(id) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(id)) return id;
+      const [y, m, d] = id.split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
+    }
+    function taskSnapshot(task) {
+      return {
+        id: task.id,
+        date: task.date || "",
+        monthKey: task.monthKey || String(task.date || "").slice(0, 7),
+        teamMember: task.teamMember || "",
+        module: task.module || "",
+        ticketId: task.ticketId || "",
+        description: task.description || "",
+        workType: task.workType || "",
+        status: task.status || "In Progress",
+        updatedAt: typeof task.updatedAt === "string" ? task.updatedAt : "",
+      };
+    }
+    function userSnapshot(user) {
+      return {
+        id: user.id,
+        name: user.name || "",
+        email: user.email || "",
+        role: user.role === "admin" ? "admin" : "member",
+        status: ["pending", "approved", "rejected"].includes(user.status) ? user.status : "approved",
+      };
+    }
+    function missingFromBackup(backup) {
+      const liveTasks = new Set(tasks.map((task) => task.id));
+      const liveUsers = new Set(directory.map((user) => user.id));
+      const taskRows = (Array.isArray(backup.tasks) ? backup.tasks : []).filter((task) => task?.id && !liveTasks.has(task.id) && String(task.teamMember || "").trim().length >= 2);
+      const userRows = (Array.isArray(backup.users) ? backup.users : []).filter((user) => user?.id && !liveUsers.has(user.id) && String(user.name || "").trim().length >= 2 && String(user.email || "").includes("@"));
+      return { taskRows, userRows };
+    }
+    function renderBackups() {
+      const panel = $("#backups");
+      if (!panel) return;
+      const admin = viewerIsAdmin();
+      panel.hidden = !admin;
+      if (!admin) return;
+      const note = $("#backup-drive-note");
+      note.textContent = `Nightly copies are filed in Google Drive for ${DRIVE_ACCOUNT}.`;
+      const list = $("#backup-list");
+      if (!backups.length) {
+        list.innerHTML = `<p class="hint" style="margin:0.7rem 0 0;">No backups yet.</p>`;
+        return;
+      }
+      list.innerHTML = backups.map((backup) => {
+        const drive = typeof backup.driveLink === "string" && backup.driveLink.startsWith("https://drive.google.com/")
+          ? ` · <a href="${esc(backup.driveLink)}" target="_blank" rel="noopener">Open in Drive</a>`
+          : "";
+        const detail = backupNotes[backup.id] ? `<p class="hint" style="margin:0.25rem 0 0;">${esc(backupNotes[backup.id])}</p>` : "";
+        const counts = `${backup.taskCount ?? (backup.tasks || []).length} tasks · ${backup.userCount ?? (backup.users || []).length} accounts`;
+        return `<div class="people-row" style="align-items:flex-start;"><div><strong>${esc(backupDateLabel(backup.id))}</strong><span>${esc(counts)}</span>${drive}${detail}</div><div class="people-actions"><button type="button" class="btn btn-ghost" data-backup-check="${esc(backup.id)}">Check</button><button type="button" class="btn btn-primary" data-backup-restore="${esc(backup.id)}">Restore missing</button></div></div>`;
+      }).join("");
+    }
+    async function saveBackupNow() {
+      if (!viewerIsAdmin() || !db || mode !== "live") return;
+      const button = $("#backup-now");
+      button.disabled = true;
+      try {
+        const id = todayISO();
+        const taskRows = tasks.map(taskSnapshot);
+        const userRows = directory.map(userSnapshot);
+        await setDoc(doc(db, BACKUPS, id), {
+          createdAt: serverTimestamp(),
+          taskCount: taskRows.length,
+          userCount: userRows.length,
+          driveAccount: DRIVE_ACCOUNT,
+          tasks: taskRows,
+          users: userRows,
+        }, { merge: true });
+        toast("Backup saved");
+      } catch (err) {
+        toast(explainFirebaseError(err), "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+    function checkBackup(id) {
+      const backup = backups.find((item) => item.id === id);
+      if (!backup) return;
+      const { taskRows, userRows } = missingFromBackup(backup);
+      backupNotes[id] = taskRows.length || userRows.length
+        ? `${taskRows.length} tasks and ${userRows.length} accounts are missing.`
+        : "Nothing is missing.";
+      renderBackups();
+    }
+    async function restoreBackup(id) {
+      if (!viewerIsAdmin() || !db) return;
+      const backup = backups.find((item) => item.id === id);
+      if (!backup) return;
+      const { taskRows, userRows } = missingFromBackup(backup);
+      if (!taskRows.length && !userRows.length) {
+        backupNotes[id] = "Nothing is missing.";
+        renderBackups();
+        toast("Nothing is missing");
+        return;
+      }
+      let batch = writeBatch(db);
+      let pending = 0;
+      async function flush() {
+        if (!pending) return;
+        await batch.commit();
+        batch = writeBatch(db);
+        pending = 0;
+      }
+      for (const task of taskRows) {
+        batch.set(doc(db, COLLECTION, task.id), {
+          date: task.date || todayISO(),
+          monthKey: task.monthKey || String(task.date || "").slice(0, 7),
+          teamMember: String(task.teamMember || "").trim(),
+          module: task.module || "",
+          ticketId: task.ticketId || "",
+          description: task.description || "",
+          workType: task.workType || WORK_TYPES[0],
+          status: STATUSES.includes(task.status) ? task.status : "In Progress",
+          updatedAt: serverTimestamp(),
+        });
+        pending += 1;
+        if (pending === 400) await flush();
+      }
+      for (const user of userRows) {
+        batch.set(doc(db, USERS, user.id), {
+          name: String(user.name || "").trim(),
+          email: String(user.email || "").trim().toLowerCase(),
+          role: user.role === "admin" ? "admin" : "member",
+          status: ["pending", "approved", "rejected"].includes(user.status) ? user.status : "approved",
+          createdAt: serverTimestamp(),
+        });
+        pending += 1;
+        if (pending === 400) await flush();
+      }
+      await flush();
+      backupNotes[id] = `Restored ${taskRows.length} tasks and ${userRows.length} accounts.`;
+      renderBackups();
+      toast(backupNotes[id]);
     }
     function renderPeople() {
       const list = $("#people-list");
@@ -3250,6 +3432,31 @@ service cloud.firestore {
       }
       $("#people-list").addEventListener("click", onPeopleClick);
       $("#approval-list").addEventListener("click", onPeopleClick);
+      $("#backup-now").addEventListener("click", saveBackupNow);
+      $("#backup-list").addEventListener("click", (event) => {
+        const check = event.target.closest("[data-backup-check]");
+        const restore = event.target.closest("[data-backup-restore]");
+        if (!viewerIsAdmin()) return;
+        if (check) checkBackup(check.dataset.backupCheck);
+        else if (restore) {
+          const id = restore.dataset.backupRestore;
+          const backup = backups.find((item) => item.id === id);
+          if (!backup) return;
+          const missing = missingFromBackup(backup);
+          const count = missing.taskRows.length + missing.userRows.length;
+          if (!count) {
+            checkBackup(id);
+            toast("Nothing is missing");
+            return;
+          }
+          askConfirm({
+            title: "Restore missing items?",
+            body: `${missing.taskRows.length} tasks and ${missing.userRows.length} accounts from ${backupDateLabel(id)} are not on the board.`,
+            confirmLabel: "Restore",
+            onConfirm: () => restoreBackup(id),
+          });
+        }
+      });
       $("#settings").addEventListener("keydown", (event) => {
         if (event.key === "Enter" && (event.target.tagName === "INPUT" || event.target.tagName === "SELECT")) {
           event.preventDefault();

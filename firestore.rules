@@ -30,6 +30,12 @@ service cloud.firestore {
         || (request.auth.uid == userId && request.auth.token.email == 'deviprasan25803@gmail.com' && request.resource.data.role == 'admin' && request.resource.data.status == 'approved' && request.resource.data.email == resource.data.email)
       );
       allow delete: if false;
+      allow create: if isAdmin()
+        && request.resource.data.email is string
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.role in ['member', 'admin']
+        && request.resource.data.status in ['pending', 'approved', 'rejected'];
     }
     function ownName() {
       return get(/databases/$(database)/documents/sidekick_users/$(request.auth.uid)).data.name;
@@ -41,6 +47,9 @@ service cloud.firestore {
         && request.resource.data.teamMember.size() >= 2
         && (isAdmin() || request.resource.data.teamMember == ownName());
       allow update, delete: if isAdmin();
+    }
+    match /sidekick_backups/{backupId} {
+      allow read, write: if isAdmin();
     }
   }
 }
