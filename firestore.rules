@@ -46,7 +46,16 @@ service cloud.firestore {
         && request.resource.data.teamMember is string
         && request.resource.data.teamMember.size() >= 2
         && (isAdmin() || request.resource.data.teamMember == ownName());
-      allow update, delete: if isAdmin();
+      allow update: if (resource.data.status != 'Completed' || request.resource.data.status == 'Completed') && (
+        isAdmin()
+        || (
+          approved()
+          && resource.data.teamMember == ownName()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['In Progress', 'Completed', 'Blocked', 'Pending Review']
+        )
+      );
+      allow delete: if isAdmin();
     }
     match /sidekick_backups/{backupId} {
       allow read, write: if isAdmin();

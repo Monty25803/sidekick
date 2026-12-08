@@ -1515,7 +1515,16 @@ service cloud.firestore {
         && request.resource.data.teamMember is string
         && request.resource.data.teamMember.size() >= 2
         && (isAdmin() || request.resource.data.teamMember == ownName());
-      allow update, delete: if isAdmin();
+      allow update: if (resource.data.status != 'Completed' || request.resource.data.status == 'Completed') && (
+        isAdmin()
+        || (
+          approved()
+          && resource.data.teamMember == ownName()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['In Progress', 'Completed', 'Blocked', 'Pending Review']
+        )
+      );
+      allow delete: if isAdmin();
     }
     match /sidekick_backups/{backupId} {
       allow read, write: if isAdmin();
@@ -2483,9 +2492,15 @@ service cloud.firestore {
         <button type="button" class="icon-btn danger" data-delete="${esc(task.id)}" aria-label="Delete task: ${label}" title="Delete"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
       </div>`;
     }
+    function canChangeStatus(task) {
+      if (!task || task.status === "Completed") return false;
+      if (viewerIsAdmin()) return true;
+      const mine = String(task.teamMember || "").trim();
+      return !!myName && mine === myName.trim();
+    }
     function statusControl(task) {
       const meta = STATUS_META[task.status] || STATUS_META["In Progress"];
-      if (!viewerIsAdmin()) return `<span class="status-pill ${meta.select}">${esc(task.status)}</span>`;
+      if (!canChangeStatus(task)) return `<span class="status-pill ${meta.select}">${esc(task.status)}</span>`;
       return statusSelect(task);
     }
     function robotMarkup(className) {
@@ -2921,10 +2936,11 @@ service cloud.firestore {
     }
 
     async function updateStatus(id, status) {
-      if (!viewerIsAdmin() || !STATUSES.includes(status)) return;
+      const task = tasks.find((item) => item.id === id);
+      if (!task || !canChangeStatus(task) || !STATUSES.includes(status) || task.status === status) return;
       if (mode === "sandbox") {
-        const task = sandboxTasks.find((item) => item.id === id);
-        if (!task || task.status === status) return;
+        const stored = sandboxTasks.find((item) => item.id === id);
+        if (!stored || stored.status === status) return;
         task.status = status;
         task.updatedAt = Date.now();
         tasks = sandboxTasks;
@@ -2955,6 +2971,7 @@ service cloud.firestore {
       $("#edit-ticket").value = task.ticketId;
       $("#edit-type").value = task.workType;
       $("#edit-status").value = task.status;
+      $("#edit-status").disabled = task.status === "Completed";
       $("#edit-desc").value = task.description;
       $("#edit-error").textContent = "";
       clearInvalid();
@@ -2965,6 +2982,8 @@ service cloud.firestore {
       event.preventDefault();
       if (!viewerIsAdmin()) return;
       const fields = readFields("edit-");
+      const existing = tasks.find((item) => item.id === editingId);
+      if (existing && existing.status === "Completed") fields.status = "Completed";
       const problem = validate(fields, "edit-");
       if (problem) {
         showFormError("#edit-error", problem);
