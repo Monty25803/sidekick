@@ -52,7 +52,7 @@ After you sign in, this browser keeps you signed in until you choose **Sign out*
 
 ## Log work
 
-The menu has **Dashboard**, **Log task**, **Report**, and **Notes**. Dashboard is the board. Log task is the form. Report is the month. Notes lists every change already shipped, newest first. An admin also has **Admin**, for approvals and backups.
+The menu has **Dashboard**, **Log task**, **Report**, and **Notes**. Dashboard is the month in charts: status, work type, and each person. Log task is the form, then the task details. Report is the month. Notes lists every change already shipped, newest first. An admin also has **Admin**, for approvals and backups.
 
 After you are signed in, open **Log task**.
 
@@ -91,19 +91,21 @@ You can change the status, description, ticket, module, type, and date on your o
 
 ---
 
-## Read the board
+## Read the month
 
-The totals across the top count the month you have selected.
+**Dashboard** counts the month and draws it: status, work type, and each person. A person's bar is split by work type. Choose a bar, a person, or a total to open those tasks on **Log task**.
+
+**Log task** has the form, then the task details.
 
 | Control | What it does |
 | --- | --- |
-| Month | Shows that month's tasks on the board. |
+| Month | Shows that month on the dashboard and in the task details. The two month menus stay together. |
 | Team member | Keeps one person, or everyone. |
 | Status | Keeps one status. **Active** hides completed work. |
 | Work type | Keeps one kind of work. |
 | Search | Matches the description, module, or ticket. |
-| Cards / Table | Switches the layout. |
-| A total card | Filters the board to that status. Choose it again to clear. |
+| Cards / Table | Switches the task details. |
+| A total or a chart | Opens Log task with that slice. Choose it again to clear. |
 
 ---
 

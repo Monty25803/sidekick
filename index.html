@@ -270,6 +270,52 @@
     .tone-violet { background: #ede9fe; color: #6d28d9; }
     .stat-n { margin: 0.65rem 0 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; color: var(--navy); line-height: 1; }
     .stat-label { display: block; margin-top: 0.28rem; font-size: 0.8rem; font-weight: 700; color: #57534e; }
+    .chart-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+    @media (min-width: 900px) { .chart-grid { grid-template-columns: 1fr 1fr; } }
+    .chart-title { margin: 0; font-size: 0.95rem; font-weight: 800; color: var(--navy); }
+    .bar-row, .person-name {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .bar-row {
+      display: grid;
+      width: 100%;
+      grid-template-columns: minmax(6.5rem, 11rem) minmax(0, 1fr) auto;
+      gap: 0.55rem;
+      align-items: center;
+      margin-top: 0.45rem;
+      padding: 0.32rem 0.35rem;
+      border-radius: 0.65rem;
+    }
+    .bar-row:hover, .person-name:hover { background: #f6f3ec; }
+    .bar-name { font-size: 0.82rem; font-weight: 700; color: #44403c; }
+    .bar-track, .stack-track {
+      display: flex;
+      height: 0.72rem;
+      border-radius: 999px;
+      background: #f3f0ea;
+      overflow: hidden;
+    }
+    .stack-track { gap: 2px; }
+    .bar-fill, .stack-seg { display: block; height: 100%; }
+    .bar-n { font-weight: 800; color: var(--navy); font-size: 0.9rem; min-width: 1.5rem; text-align: right; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 0.85rem; margin: 0.7rem 0 0.15rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 700; color: #57534e; }
+    .legend i { width: 0.55rem; height: 0.55rem; border-radius: 99px; display: inline-block; }
+    .person-row {
+      display: grid;
+      grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr) auto;
+      gap: 0.3rem 0.7rem;
+      align-items: center;
+      padding: 0.7rem 0;
+      border-top: 1px solid rgba(30, 27, 75, 0.06);
+    }
+    .person-name { display: flex; align-items: center; gap: 0.45rem; border-radius: 0.65rem; padding: 0.2rem 0.3rem; font-weight: 800; color: var(--navy); }
+    .person-mix { grid-column: 1 / -1; margin: 0; }
 
     .form-toggle {
       width: 100%;
@@ -1117,66 +1163,32 @@
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="board-heading">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.4rem;align-items:baseline;">
-        <h2 class="section-title" id="board-heading" style="margin:0;">Tasks</h2>
-      </div>
-      <div class="grid-4" style="margin-top:0.8rem;">
+    <section class="panel" id="dash-charts" aria-labelledby="charts-heading">
+      <div class="report-head">
         <div>
-          <label class="lbl" for="filter-month">Month</label>
-          <select class="field" id="filter-month" aria-label="Month"><option>Loading…</option></select>
+          <p class="section-kicker">This month</p>
+          <h2 class="section-title" id="charts-heading" style="margin:0.15rem 0 0;">How the work is split</h2>
         </div>
         <div>
-          <label class="lbl" for="filter-member">Team member</label>
-          <select class="field" id="filter-member" aria-label="Team member">
-            <option value="">All members</option>
-          </select>
+          <label class="lbl" for="dash-month">Month</label>
+          <select class="field" id="dash-month" aria-label="Dashboard month"><option>Loading…</option></select>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <div>
+          <h3 class="chart-title">Status</h3>
+          <div id="chart-status"></div>
         </div>
         <div>
-          <label class="lbl" for="filter-status">Status</label>
-          <select class="field" id="filter-status" aria-label="Status">
-            <option value="">All statuses</option>
-            <option value="__active">Active (open)</option>
-            <option>In Progress</option>
-            <option>Completed</option>
-            <option>Blocked</option>
-            <option>Pending Review</option>
-          </select>
-        </div>
-        <div>
-          <label class="lbl" for="filter-type">Work type</label>
-          <select class="field" id="filter-type" aria-label="Work type">
-            <option value="">All work types</option>
-            <option>Feature Development</option>
-            <option>Bug Fix</option>
-            <option>Support &amp; Maintenance</option>
-            <option>Testing / Deployment</option>
-            <option>Research &amp; Planning</option>
-          </select>
+          <h3 class="chart-title">Work type</h3>
+          <div id="chart-type"></div>
         </div>
       </div>
-      <div class="toolbar">
-        <div class="search-wrap">
-          <i data-lucide="search"></i>
-          <input class="field search" id="filter-search" type="search" placeholder="Search" aria-label="Search description, module, or ticket" />
-        </div>
-        <div class="view-toggle" role="group" aria-label="Board layout">
-          <button type="button" class="view-btn" id="view-cards" aria-pressed="true">
-            <i data-lucide="layout-grid" class="h-3.5 w-3.5"></i> Cards
-          </button>
-          <button type="button" class="view-btn" id="view-table" aria-pressed="false">
-            <i data-lucide="list" class="h-3.5 w-3.5"></i> Table
-          </button>
-        </div>
-        <button type="button" class="btn btn-ghost" id="clear-filters" hidden>Clear filters</button>
-        <p id="result-count" aria-live="polite">0 tasks</p>
-      </div>
-      <div id="board" style="margin-top:0.95rem;">
-        <p class="hint">Loading Sidekick…</p>
-      </div>
+      <h3 class="chart-title" style="margin-top:1.15rem;">Each person</h3>
+      <div class="legend" id="type-legend"></div>
+      <div id="chart-people"></div>
     </section>
     </div>
-
     <div class="view-stack dash-admin" id="view-admin" data-view="admin" hidden>
     <section class="panel" id="approvals" hidden aria-labelledby="approvals-title">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;">
@@ -1196,7 +1208,8 @@
     </section>
     </div>
 
-    <section class="panel view-stack" id="view-log" data-view="log" hidden aria-labelledby="form-heading">
+    <div class="view-stack" id="view-log" data-view="log" hidden>
+    <section class="panel" aria-labelledby="form-heading">
       <h2 class="section-title" id="form-heading">Log task</h2>
       <div id="form-body">
         <form id="task-form">
@@ -1255,6 +1268,63 @@
       <datalist id="module-list"></datalist>
       <datalist id="member-suggestions"></datalist>
     </section>
+    <section class="panel" aria-labelledby="board-heading">
+      <h2 class="section-title" id="board-heading" style="margin:0;">Task details</h2>
+      <div class="grid-4" style="margin-top:0.8rem;">
+        <div>
+          <label class="lbl" for="filter-month">Month</label>
+          <select class="field" id="filter-month" aria-label="Month"><option>Loading…</option></select>
+        </div>
+        <div>
+          <label class="lbl" for="filter-member">Team member</label>
+          <select class="field" id="filter-member" aria-label="Team member">
+            <option value="">All members</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="filter-status">Status</label>
+          <select class="field" id="filter-status" aria-label="Status">
+            <option value="">All statuses</option>
+            <option value="__active">Active (open)</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+            <option>Blocked</option>
+            <option>Pending Review</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="filter-type">Work type</label>
+          <select class="field" id="filter-type" aria-label="Work type">
+            <option value="">All work types</option>
+            <option>Feature Development</option>
+            <option>Bug Fix</option>
+            <option>Support &amp; Maintenance</option>
+            <option>Testing / Deployment</option>
+            <option>Research &amp; Planning</option>
+          </select>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <i data-lucide="search"></i>
+          <input class="field search" id="filter-search" type="search" placeholder="Search" aria-label="Search description, module, or ticket" />
+        </div>
+        <div class="view-toggle" role="group" aria-label="Board layout">
+          <button type="button" class="view-btn" id="view-cards" aria-pressed="true">
+            <i data-lucide="layout-grid" class="h-3.5 w-3.5"></i> Cards
+          </button>
+          <button type="button" class="view-btn" id="view-table" aria-pressed="false">
+            <i data-lucide="list" class="h-3.5 w-3.5"></i> Table
+          </button>
+        </div>
+        <button type="button" class="btn btn-ghost" id="clear-filters" hidden>Clear filters</button>
+        <p id="result-count" aria-live="polite">0 tasks</p>
+      </div>
+      <div id="board" style="margin-top:0.95rem;">
+        <p class="hint">Loading Sidekick…</p>
+      </div>
+    </section>
+    </div>
 
     <section class="panel view-stack" id="view-report" data-view="report" hidden aria-labelledby="drawer-title">
       <div class="report-head">
@@ -2651,16 +2721,20 @@ service cloud.firestore {
       return [...set].sort().reverse();
     }
     function rebuildMonthOptions() {
-      const sel = $("#filter-month");
-      const keep = sel.value;
+      const keep = $("#filter-month").value || $("#dash-month").value;
       const keys = monthKeys();
       const current = currentMonthKey();
-      sel.innerHTML = keys.map((key) => {
+      const html = keys.map((key) => {
         const suffix = key === current ? " · This month" : "";
         return `<option value="${esc(key)}">${esc(monthLabel(key) + suffix)}</option>`;
       }).join("");
       const next = keys.includes(keep) ? keep : (keys.includes(current) ? current : keys[0]);
-      if (next) sel.value = next;
+      ["#filter-month", "#dash-month"].forEach((sel) => {
+        const el = $(sel);
+        if (!el) return;
+        el.innerHTML = html;
+        if (next) el.value = next;
+      });
     }
     function rebuildMemberOptions() {
       const sel = $("#filter-member");
@@ -2729,6 +2803,65 @@ service cloud.firestore {
       $$("[data-stat]").forEach((btn) => {
         btn.setAttribute("aria-pressed", btn.dataset.stat === filters.status ? "true" : "false");
       });
+    }
+    const TYPE_COLOR = {
+      "Feature Development": "#312e81",
+      "Bug Fix": "#e11d48",
+      "Support & Maintenance": "#0d9488",
+      "Testing / Deployment": "#d97706",
+      "Research & Planning": "#7c3aed",
+    };
+    const STATUS_COLOR = {
+      "In Progress": "#f59e0b",
+      "Completed": "#0d9488",
+      "Blocked": "#fb7185",
+      "Pending Review": "#8b5cf6",
+    };
+    function countBy(list, key) {
+      const counts = new Map();
+      for (const task of list) {
+        const name = task[key] || "";
+        counts.set(name, (counts.get(name) || 0) + 1);
+      }
+      return counts;
+    }
+    function barButton(label, count, max, color, attr, value) {
+      const width = max ? Math.max(count ? 4 : 0, Math.round((count / max) * 100)) : 0;
+      return `<button type="button" class="bar-row" ${attr}="${esc(value)}">
+        <span class="bar-name">${esc(label)}</span>
+        <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:${width}%;background:${color}"></span></span>
+        <span class="bar-n">${count}</span>
+      </button>`;
+    }
+    function renderCharts(month) {
+      const list = tasks.filter((task) => task.monthKey === month);
+      const statusCounts = countBy(list, "status");
+      const typeCounts = countBy(list, "workType");
+      const statusMax = Math.max(1, ...STATUSES.map((status) => statusCounts.get(status) || 0));
+      const typeMax = Math.max(1, ...WORK_TYPES.map((type) => typeCounts.get(type) || 0));
+      $("#chart-status").innerHTML = STATUSES.map((status) => barButton(status, statusCounts.get(status) || 0, statusMax, STATUS_COLOR[status] || "#312e81", "data-chart-status", status)).join("");
+      $("#chart-type").innerHTML = WORK_TYPES.map((type) => barButton(type, typeCounts.get(type) || 0, typeMax, TYPE_COLOR[type] || "#312e81", "data-chart-type", type)).join("");
+      $("#type-legend").innerHTML = WORK_TYPES.map((type) => `<span><i style="background:${TYPE_COLOR[type] || "#312e81"}"></i>${esc(type)}</span>`).join("");
+      const people = groupTasks(list);
+      people.sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+      $("#chart-people").innerHTML = people.length
+        ? people.map(([name, items]) => {
+          const byType = countBy(items, "workType");
+          const segments = WORK_TYPES.map((type) => {
+            const count = byType.get(type) || 0;
+            if (!count) return "";
+            const width = Math.round((count / items.length) * 100);
+            return `<span class="stack-seg" style="width:${width}%;background:${TYPE_COLOR[type] || "#312e81"}" title="${esc(type)} ${count}"></span>`;
+          }).join("");
+          const mix = WORK_TYPES.filter((type) => byType.get(type)).map((type) => `${type} ${byType.get(type)}`).join(" · ");
+          return `<div class="person-row">
+            <button type="button" class="person-name" data-chart-member="${esc(name)}">${avatarHtml(name, true)}<span>${esc(name)}</span></button>
+            <div class="stack-track" aria-hidden="true">${segments}</div>
+            <span class="bar-n">${items.length}</span>
+            <p class="tiny person-mix">${esc(mix)}</p>
+          </div>`;
+        }).join("")
+        : `<p class="hint" style="margin:0.7rem 0 0;">No tasks in ${esc(monthLabel(month))}.</p>`;
     }
     function renderResultMeta(visible, filters) {
       $("#result-count").textContent = `${visible.length} ${visible.length === 1 ? "task" : "tasks"}`;
@@ -3114,12 +3247,14 @@ service cloud.firestore {
 
     function renderView() {
       const filters = currentFilters();
-      const base = workingSet(filters);
+      const monthList = tasks.filter((task) => task.monthKey === filters.month);
       const visible = getVisible(filters);
       renderConnection();
       renderIdentity();
-      renderStats(base, filters);
+      renderStats(monthList, filters);
+      renderCharts(filters.month);
       renderResultMeta(visible, filters);
+      $("#report-count").textContent = String(monthList.length);
       renderBoard(visible, filters);
       if (page === "report") renderReport();
       icons();
@@ -3504,6 +3639,16 @@ service cloud.firestore {
     const RELEASES = [
       {
         date: "14 Dec 2026",
+        title: "The dashboard shows the month, and task details stay with Log task",
+        points: [
+          "Dashboard shows the month as bars: status, work type, and each person.",
+          "A person's bar is split by work type.",
+          "Choosing a bar, a person, or a total opens those tasks under Log task.",
+          "Log task has the form, then the full task details for the month.",
+        ],
+      },
+      {
+        date: "14 Dec 2026",
         title: "Release notes are on the board",
         points: [
           "Notes is in the menu for everyone.",
@@ -3872,7 +4017,31 @@ service cloud.firestore {
         btn.addEventListener("click", () => showPage(btn.dataset.nav, true));
       });
       ["#filter-month", "#filter-member", "#filter-status", "#filter-type"].forEach((sel) => {
-        $(sel).addEventListener("change", renderView);
+        $(sel).addEventListener("change", () => {
+          if (sel === "#filter-month") $("#dash-month").value = $("#filter-month").value;
+          renderView();
+        });
+      });
+      $("#dash-month").addEventListener("change", () => {
+        $("#filter-month").value = $("#dash-month").value;
+        renderView();
+      });
+      $("#dash-charts").addEventListener("click", (event) => {
+        const status = event.target.closest("[data-chart-status]");
+        const type = event.target.closest("[data-chart-type]");
+        const member = event.target.closest("[data-chart-member]");
+        if (status) {
+          const select = $("#filter-status");
+          select.value = select.value === status.dataset.chartStatus ? "" : status.dataset.chartStatus;
+        } else if (type) {
+          const select = $("#filter-type");
+          select.value = select.value === type.dataset.chartType ? "" : type.dataset.chartType;
+        } else if (member) {
+          const select = $("#filter-member");
+          select.value = select.value === member.dataset.chartMember ? "" : member.dataset.chartMember;
+        } else return;
+        renderView();
+        showPage("log");
       });
       $("#filter-search").addEventListener("input", renderView);
       $("#clear-filters").addEventListener("click", clearFilters);
@@ -3884,6 +4053,7 @@ service cloud.firestore {
         const select = $("#filter-status");
         select.value = select.value === card.dataset.stat ? "" : card.dataset.stat;
         renderView();
+        showPage("log");
       });
       $("#board").addEventListener("change", (event) => {
         const select = event.target.closest("[data-status-for]");
