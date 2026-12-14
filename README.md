@@ -52,7 +52,7 @@ After you sign in, this browser keeps you signed in until you choose **Sign out*
 
 ## Log work
 
-The menu has **Dashboard**, **Log task**, and **Report**. Dashboard is the board. Log task is the form. Report is the month. An admin also has **Admin**, for approvals and backups.
+The menu has **Dashboard**, **Log task**, **Report**, and **Notes**. Dashboard is the board. Log task is the form. Report is the month. Notes lists every change already shipped, newest first. An admin also has **Admin**, for approvals and backups.
 
 After you are signed in, open **Log task**.
 

@@ -101,10 +101,20 @@
     .nav-item .count-pill { background: rgba(255, 255, 255, 0.16); color: white; }
     .nav-item.is-on .count-pill { background: #f59e0b; color: #1e1b4b; }
     @media (max-width: 640px) {
-      .nav-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
-      .nav-row:has(#nav-admin:not([hidden])) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .nav-item { padding-inline: 0.35rem; font-size: 0.82rem; }
+      .nav-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr)); overflow: visible; }
+      .nav-item { padding-inline: 0.28rem; font-size: 0.78rem; }
     }
+    .release-list { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 1rem; }
+    .release-card {
+      border: 1px solid rgba(30, 27, 75, 0.06);
+      border-radius: 1rem;
+      padding: 0.95rem 1.05rem 0.9rem;
+      background: #fffcf8;
+    }
+    .release-date { margin: 0; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); }
+    .release-card h3 { margin: 0.28rem 0 0.45rem; font-size: 1.05rem; color: var(--navy); letter-spacing: -0.02em; }
+    .release-card ul { margin: 0; padding-left: 1.15rem; }
+    .release-card li { margin: 0.22rem 0; color: #44403c; font-size: 0.92rem; line-height: 1.45; }
     .brand { display: flex; align-items: center; gap: 0.75rem; margin-right: auto; min-width: 0; }
     .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
     .brand p { margin: 0.22rem 0 0; font-size: 0.75rem; color: #c7d2fe; }
@@ -1056,6 +1066,10 @@
           <span>Report</span>
           <span class="count-pill" id="report-count">0</span>
         </button>
+        <button type="button" class="nav-item" data-nav="notes">
+          <i data-lucide="scroll-text"></i>
+          <span>Notes</span>
+        </button>
         <button type="button" class="nav-item" id="nav-admin" data-nav="admin" hidden>
           <i data-lucide="shield"></i>
           <span>Admin</span>
@@ -1297,6 +1311,13 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="panel view-stack" id="view-notes" data-view="notes" hidden aria-labelledby="notes-title">
+      <p class="section-kicker">Shipped so far</p>
+      <h2 class="section-title" id="notes-title" style="margin:0.15rem 0 0;">Release notes</h2>
+      <p class="hint" style="margin:0.45rem 0 0;">Every change shipped to the team, newest first.</p>
+      <div class="release-list" id="release-list"></div>
     </section>
   </main>
 
@@ -3480,9 +3501,166 @@ service cloud.firestore {
       }
       syncOverlay();
     }
+    const RELEASES = [
+      {
+        date: "14 Dec 2026",
+        title: "Release notes are on the board",
+        points: [
+          "Notes is in the menu for everyone.",
+          "Each shipped change is listed there, newest first, with what it changed.",
+        ],
+      },
+      {
+        date: "14 Dec 2026",
+        title: "Approvals and backups have their own page",
+        points: [
+          "Approvals and backups no longer sit on top of the dashboard.",
+          "Admin is a menu item only the admin sees.",
+          "When someone is waiting, the count shows on Admin.",
+          "The dashboard opens on the totals and the task board.",
+        ],
+      },
+      {
+        date: "14 Dec 2026",
+        title: "Sign-in stays, and the board uses a full-width menu",
+        points: [
+          "After you sign in, this browser keeps you signed in until you choose Sign out.",
+          "Closing the tab does not sign you out.",
+          "The menu is Dashboard, Log task, and Report.",
+          "The board lines up with the header on wide screens and on a phone.",
+          "Cards, fields, and the login screen use the warmer layout.",
+        ],
+      },
+      {
+        date: "14 Dec 2026",
+        title: "Teammates can correct their own open tasks",
+        points: [
+          "You can edit your own task until it is Completed. Description, ticket, module, type, date, and status are included.",
+          "Only an admin can delete a task, or open a Completed task again.",
+          "A teammate cannot log a past date. An admin can.",
+          "If that ticket is already on a task this month, Sidekick asks before adding it again.",
+          "Each status change is kept on the task, with who changed it.",
+          "When the admin corrects a name in People, that name is written onto the person's tasks.",
+          "A new email in People becomes the sign-in email after the next check on this PC.",
+          "A missed 11:30 backup is filed the next time this PC signs in.",
+          "The admin gets a notice when someone new is waiting.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "People can be corrected from the admin login",
+        points: [
+          "People lists every account.",
+          "The admin can correct a name, the stored email, and access: Pending, Approved, or Declined.",
+          "The admin account stays approved.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "A written guide for the team",
+        points: [
+          "The guide covers how to join, sign in, log work, read a report, and understand backups.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "Teammates can move their own task status",
+        points: [
+          "On your own open tasks, status can move between In Progress, Blocked, and Pending Review.",
+          "A Completed task stays with the admin.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "Nightly copies go to Google Drive",
+        points: [
+          "Each night's backup is filed in the Sidekick folder on Google Drive.",
+          "The backup panel shows the last Drive copy.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "Backup history can be checked and restored",
+        points: [
+          "The admin can open each night's copy.",
+          "Check compares that copy with the live board.",
+          "Restore missing puts back tasks or accounts that are no longer on the board.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "The admin keeps control of the board",
+        points: [
+          "Delete and settings stay with the admin.",
+          "A teammate cannot change their own name.",
+          "New accounts appear under Approvals for the admin.",
+          "Report can be generated for an earlier month, separate from the board filters.",
+          "A nightly backup is stored on this PC.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "The login screen speaks to the team",
+        points: [
+          "The left panel has a short message for the team and a warmer background.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "A cleaner login",
+        points: [
+          "Sample data and Setup were removed from the login screen.",
+          "The pages use shorter product copy.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "Close buttons respond on the icon",
+        points: [
+          "A click on the close icon closes the dialog.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "The team signs in on one shared board",
+        points: [
+          "Sign-in uses email and password.",
+          "Approved teammates see the same live board.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "New accounts wait for approval",
+        points: [
+          "Register creates an account that cannot sign in yet.",
+          "The admin approves or declines it.",
+          "The admin account is approved on its own.",
+        ],
+      },
+      {
+        date: "8 Dec 2026",
+        title: "Sidekick opened for the team",
+        points: [
+          "The board can be opened in a browser.",
+          "Tasks, totals, and the monthly report are on one page.",
+        ],
+      },
+    ];
+    function renderNotes() {
+      const root = $("#release-list");
+      if (!root || root.dataset.ready === "1") return;
+      root.dataset.ready = "1";
+      root.innerHTML = RELEASES.map((note) => `
+        <article class="release-card">
+          <p class="release-date">${esc(note.date)}</p>
+          <h3>${esc(note.title)}</h3>
+          <ul>${note.points.map((point) => `<li>${esc(point)}</li>`).join("")}</ul>
+        </article>
+      `).join("");
+    }
     function showPage(name, focusLog) {
       if (focusLog) restoreAdminPage = false;
-      const next = ["dashboard", "log", "report", "admin"].includes(name) && (name !== "admin" || viewerIsAdmin()) ? name : "dashboard";
+      const next = ["dashboard", "log", "report", "notes", "admin"].includes(name) && (name !== "admin" || viewerIsAdmin()) ? name : "dashboard";
       page = next;
       if (!(restoreAdminPage && store.get(LS.page) === "admin" && next === "dashboard")) store.set(LS.page, next);
       $$("[data-view]").forEach((el) => {
@@ -3968,6 +4146,7 @@ service cloud.firestore {
       bindEvents();
       renderRules();
       renderFromData();
+      renderNotes();
       const savedPage = store.get(LS.page) || "dashboard";
       restoreAdminPage = savedPage === "admin";
       showPage(restoreAdminPage ? "dashboard" : savedPage);
