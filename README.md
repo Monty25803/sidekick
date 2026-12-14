@@ -54,10 +54,10 @@ After you are signed in, open **Log work**.
 
 | Field | What to enter |
 | --- | --- |
-| Date | The day you did the work. It defaults to today. |
+| Date | Today or a later day. It defaults to today. An admin can enter an earlier date. |
 | Team member | Filled with your registered name. You cannot type over it. |
 | Module / area | The product area, such as Inventory, Mobile App, or API. |
-| Ticket ID | Optional. Example: `JIRA-1234`. |
+| Ticket ID | Optional. Example: `JIRA-1234`. If that ticket is already on a task this month, Sidekick asks before adding it again. |
 | Work type | Feature Development, Bug Fix, Support & Maintenance, Testing / Deployment, or Research & Planning. |
 | Status | Where the work stands right now. |
 | Work description | What you actually did. At least a short sentence. |
@@ -81,9 +81,9 @@ On your own tasks, the status is a menu until the work is finished.
 
 You can move a task between **In Progress**, **Blocked**, and **Pending Review**.
 
-When you set **Completed**, that status stays **Completed**. It cannot go back to In Progress or any other status.
+When you set **Completed**, that status stays **Completed** for you. An admin can open it again. The last status change shows on the card.
 
-You can change the status only on tasks logged under your own name. Other people's statuses are labels.
+You can change the status, description, ticket, module, type, and date on your own tasks until they are **Completed**. The team member name stays yours. Other people's tasks are labels. Delete stays with the admin.
 
 ---
 
@@ -125,7 +125,7 @@ The report is the full month. Board filters do not cut it down.
 
 ## Admin
 
-The admin account is the only login that sees **Approvals**, **People**, **Settings**, **Backups**, and the edit and delete actions.
+The admin account is the only login that sees **Approvals**, **People**, **Settings**, **Backups**, and delete. Teammates can edit their own open tasks. If someone is waiting and the admin is already signed in, Sidekick shows a notice. The waiting person is also listed under **Approvals**.
 
 ### Approve a teammate
 
@@ -139,18 +139,16 @@ An approved person can sign in and log work. A rejected person stays out.
 
 1. Choose **People**.
 2. Choose **Edit** on that person.
-3. Change the name, the email stored on the account, or access (Pending, Approved, Declined).
+3. Change the name, the sign-in email, or access (Pending, Approved, Declined).
 4. Choose **Save**.
 
-A new name is written onto that person's existing tasks. They still sign in with the email on their login account.
+A new name is written onto that person's existing tasks. A new email becomes the address they use to sign in after the next check on the admin PC, the same night or the next time that PC signs in. The admin sign-in email stays as it is.
 
 ### Correct a task
 
-Edit and delete are on your login only.
-
-- **Edit** changes the date, module, ticket, type, description, or the person on the task.
-- **Delete** removes the task after you confirm.
-- If the status is already **Completed**, the status stays **Completed** there too.
+- **Edit** changes the date, module, ticket, type, description, status, or the person on the task. You can move a **Completed** task back to another status.
+- A teammate can edit their own task until it is **Completed**. They cannot change the name on it, and they cannot pick a past date unless that date was already on the task.
+- **Delete** removes the task after you confirm. Only the admin can delete.
 
 ### Settings
 
@@ -160,7 +158,7 @@ The gear icon is on your login only. Team members do not see it. The registered 
 
 ## Backups
 
-A copy is saved every night at **11:30 PM**, if this PC is on and signed in.
+A copy is saved every night at **11:30 PM**, if this PC is on and signed in. If that night was missed, the copy is filed the next time this PC signs in. **Backups** shows the date of the last Drive copy.
 
 | Copy | Where it goes |
 | --- | --- |
@@ -186,9 +184,11 @@ Local folders older than 30 days are removed. Drive files and the on-screen hist
 | --- | --- | --- |
 | Register and wait | Yes | Already approved |
 | Log work under their own name | Yes | Yes |
-| Change status on their own open tasks | Yes | Yes, on any open task |
-| Change a Completed status | No | No |
-| Edit or delete a task | No | Yes |
+| Change status on their own open tasks | Yes | Yes, on any task |
+| Change a Completed status | No | Yes |
+| Edit their own open task | Yes | Yes, on any task |
+| Delete a task | No | Yes |
+| Log a past date | No | Yes |
 | Change a registered name or account email | No | Yes, from People |
 | Approvals, People, Settings, Backups | Hidden | Shown |
 | Monthly report | Yes | Yes |
@@ -200,7 +200,7 @@ Local folders older than 30 days are removed. Drive files and the on-screen hist
 1. Open https://monty25803.github.io/sidekick/ and sign in.
 2. Add one task for what you finished or what is still open.
 3. During the day, move your own tasks between In Progress, Blocked, and Pending Review.
-4. Set **Completed** when the work is done, and leave it there.
+4. Set **Completed** when the work is done. Only an admin can open that task again.
 5. At the end of the month, open **Monthly report**, pick the month, and copy the summary or email.
 
 <div align="center">

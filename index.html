@@ -1322,7 +1322,7 @@ service cloud.firestore {
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
-      <p class="hint" style="margin:0.7rem 0 0;">Correct a name, email, or access. A new name is written onto that person's tasks.</p>
+      <p class="hint" style="margin:0.7rem 0 0;">Correct a name, email, or access. A new name is written onto that person's tasks. A new email becomes their sign-in address.</p>
       <div id="people-list" style="margin-top:0.2rem;"></div>
     </div>
   </div>
@@ -1378,6 +1378,7 @@ service cloud.firestore {
           <label class="lbl" for="edit-desc">Work description</label>
           <textarea class="field-area" id="edit-desc" maxlength="2000"></textarea>
         </div>
+        <div id="edit-history" class="tiny" style="margin-top:0.65rem;"></div>
         <p class="form-error" id="edit-error" role="alert"></p>
         <div class="form-actions">
           <button type="button" class="btn btn-ghost" data-dismiss="edit">Cancel</button>
@@ -1521,20 +1522,39 @@ service cloud.firestore {
     function ownName() {
       return get(/databases/$(database)/documents/sidekick_users/$(request.auth.uid)).data.name;
     }
+    function two(n) {
+      return n < 10 ? '0' + string(n) : string(n);
+    }
+    function ymd(t) {
+      return string(t.year()) + '-' + two(t.month()) + '-' + two(t.day());
+    }
+    function recentEnough(date) {
+      return date is string && date >= ymd(request.time);
+    }
+    function ownsExisting() {
+      return resource.data.uid == request.auth.uid
+        || (!resource.data.keys().hasAny(['uid']) && resource.data.teamMember == ownName());
+    }
     match /sidekick_tasks/{taskId} {
       allow read: if approved();
       allow create: if approved()
         && request.resource.data.teamMember is string
         && request.resource.data.teamMember.size() >= 2
-        && (isAdmin() || request.resource.data.teamMember == ownName());
-      allow update: if (resource.data.status != 'Completed' || request.resource.data.status == 'Completed') && (
-        isAdmin()
-        || (
-          approved()
-          && resource.data.teamMember == ownName()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
-          && request.resource.data.status in ['In Progress', 'Completed', 'Blocked', 'Pending Review']
-        )
+        && request.resource.data.date is string
+        && (isAdmin() || (
+          request.resource.data.teamMember == ownName()
+          && request.resource.data.uid == request.auth.uid
+          && recentEnough(request.resource.data.date)
+        ));
+      allow update: if isAdmin() || (
+        approved()
+        && resource.data.status != 'Completed'
+        && ownsExisting()
+        && request.resource.data.teamMember == ownName()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status in ['In Progress', 'Completed', 'Blocked', 'Pending Review']
+        && (recentEnough(request.resource.data.date) || request.resource.data.date == resource.data.date)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['date', 'monthKey', 'teamMember', 'module', 'ticketId', 'description', 'workType', 'status', 'updatedAt', 'history', 'uid'])
       );
       allow delete: if isAdmin();
     }
@@ -1574,6 +1594,7 @@ service cloud.firestore {
     let profileUnsub = null;
     let usersUnsub = null;
     let directory = [];
+    let seenPending = null;
     let peopleEditing = null;
     let backupsUnsub = null;
     let backups = [];
@@ -1935,6 +1956,8 @@ service cloud.firestore {
       if (typeof usersUnsub === "function") usersUnsub();
       usersUnsub = null;
       directory = [];
+      seenPending = null;
+      document.title = "Sidekick — Your Team's Work Companion";
       stopBackups();
     }
     async function openFirebase(cfg) {
@@ -1968,6 +1991,22 @@ service cloud.firestore {
         status: isAdmin ? "approved" : "pending",
         createdAt: serverTimestamp(),
       });
+    }
+    function noteWaiting(pending) {
+      if (seenPending !== null && pending > seenPending) {
+        toast("Someone is waiting for approval.");
+        if (typeof Notification !== "undefined") {
+          if (Notification.permission === "granted") {
+            try { new Notification("Sidekick", { body: "Someone is waiting for approval." }); } catch { /* ignore */ }
+          } else if (Notification.permission === "default") {
+            Notification.requestPermission().catch(() => {});
+          }
+        }
+      }
+      seenPending = pending;
+      document.title = pending > 0
+        ? `(${pending}) Sidekick — Your Team's Work Companion`
+        : "Sidekick — Your Team's Work Companion";
     }
     function watchProfile(uid) {
       stopProfileWatch();
@@ -2008,6 +2047,7 @@ service cloud.firestore {
       usersUnsub = onSnapshot(collection(db, USERS), (snap) => {
         directory = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
         directory.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+        noteWaiting(directory.filter((user) => user.status === "pending").length);
         renderSession();
         renderPeople();
       });
@@ -2045,7 +2085,7 @@ service cloud.firestore {
           <label class="lbl" for="person-status-${esc(user.id)}">Access</label>
           <select class="field" id="person-status-${esc(user.id)}" name="status"${self ? " disabled" : ""}>${options}</select>
         </div>
-        <p class="hint" style="margin:0;">A new name replaces their name on existing tasks. They still sign in with the email already on the login account.</p>
+        <p class="hint" style="margin:0;">A new name replaces their name on existing tasks. A new email becomes the sign-in address after the next check on this PC.</p>
         <p class="form-error" role="alert"></p>
         <div class="people-actions">
           <button type="button" class="btn btn-ghost" data-person-cancel>Cancel</button>
@@ -2095,6 +2135,7 @@ service cloud.firestore {
         workType: task.workType || "",
         status: task.status || "In Progress",
         updatedAt: typeof task.updatedAt === "string" ? task.updatedAt : "",
+        uid: task.uid || "",
       };
     }
     function userSnapshot(user) {
@@ -2120,7 +2161,10 @@ service cloud.firestore {
       panel.hidden = !admin;
       if (!admin) return;
       const note = $("#backup-drive-note");
-      note.textContent = `Nightly copies are filed in Google Drive for ${DRIVE_ACCOUNT}.`;
+      const filed = backups.find((backup) => typeof backup.driveLink === "string" && backup.driveLink.startsWith("https://drive.google.com/"));
+      note.textContent = filed
+        ? `Last Drive copy: ${backupDateLabel(filed.id)}. Nightly copies go to Google Drive for ${DRIVE_ACCOUNT}. A missed night is filed the next time this PC signs in.`
+        : `Nightly copies are filed in Google Drive for ${DRIVE_ACCOUNT}. A missed night is filed the next time this PC signs in.`;
       const list = $("#backup-list");
       if (!backups.length) {
         list.innerHTML = `<p class="hint" style="margin:0.7rem 0 0;">No backups yet.</p>`;
@@ -2196,6 +2240,7 @@ service cloud.firestore {
           description: task.description || "",
           workType: task.workType || WORK_TYPES[0],
           status: STATUSES.includes(task.status) ? task.status : "In Progress",
+          ...(task.uid ? { uid: task.uid } : {}),
           updatedAt: serverTimestamp(),
         });
         pending += 1;
@@ -2251,6 +2296,10 @@ service cloud.firestore {
         return;
       }
       if (!["pending", "approved", "rejected"].includes(status)) return;
+      if (String(user.email || "").toLowerCase() === adminEmail() && email !== adminEmail()) {
+        error.textContent = "The admin sign-in stays on the current email.";
+        return;
+      }
       const button = form.querySelector("[type=submit]");
       button.disabled = true;
       try {
@@ -2276,7 +2325,8 @@ service cloud.firestore {
         }
         peopleEditing = null;
         renderPeople();
-        toast(email !== String(user.email || "").toLowerCase() ? "Account updated. Sign-in still uses the previous email." : "Account updated");
+        const emailChanged = email !== String(user.email || "").toLowerCase();
+        toast(emailChanged ? "Account updated. They sign in with the new email after the next check on this PC." : "Account updated");
       } catch (err) {
         error.textContent = explainFirebaseError(err);
         button.disabled = false;
@@ -2547,6 +2597,15 @@ service cloud.firestore {
       nameEl.textContent = myName || "Your name";
       const member = $("#field-member");
       if (member && myName) member.value = myName;
+      const dateInput = $("#field-date");
+      if (!dateInput) return;
+      if (viewerIsAdmin()) {
+        dateInput.removeAttribute("min");
+        return;
+      }
+      const today = todayISO();
+      dateInput.min = today;
+      if (dateInput.value && dateInput.value < today) dateInput.value = today;
     }
     function renderStats(base, filters) {
       const stats = countStats(base);
@@ -2585,19 +2644,55 @@ service cloud.firestore {
       const options = STATUSES.map((status) => `<option value="${esc(status)}"${status === task.status ? " selected" : ""}>${esc(status)}</option>`).join("");
       return `<select data-status-for="${esc(task.id)}" class="status-select ${meta.select}" aria-label="Status for ${esc(clip(task.description, 80))}">${options}</select>`;
     }
+    function ownsTask(task) {
+      if (!task) return false;
+      if (task.uid) return !!authUser && task.uid === authUser.uid;
+      return isMine(task.teamMember || "");
+    }
+    function canEditTask(task) {
+      if (!task) return false;
+      if (viewerIsAdmin()) return true;
+      return ownsTask(task) && task.status !== "Completed";
+    }
     function actionButtons(task) {
-      if (!viewerIsAdmin()) return "";
       const label = esc(clip(task.description, 60));
-      return `<div class="row-actions">
-        <button type="button" class="icon-btn" data-edit="${esc(task.id)}" aria-label="Edit task: ${label}" title="Edit"><i data-lucide="pencil" class="h-4 w-4"></i></button>
-        <button type="button" class="icon-btn danger" data-delete="${esc(task.id)}" aria-label="Delete task: ${label}" title="Delete"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
-      </div>`;
+      const edit = canEditTask(task)
+        ? `<button type="button" class="icon-btn" data-edit="${esc(task.id)}" aria-label="Edit task: ${label}" title="Edit"><i data-lucide="pencil" class="h-4 w-4"></i></button>`
+        : "";
+      const del = viewerIsAdmin()
+        ? `<button type="button" class="icon-btn danger" data-delete="${esc(task.id)}" aria-label="Delete task: ${label}" title="Delete"><i data-lucide="trash-2" class="h-4 w-4"></i></button>`
+        : "";
+      if (!edit && !del) return "";
+      return `<div class="row-actions">${edit}${del}</div>`;
     }
     function canChangeStatus(task) {
-      if (!task || task.status === "Completed") return false;
+      if (!task || !STATUSES.includes(task.status)) return false;
       if (viewerIsAdmin()) return true;
-      const mine = String(task.teamMember || "").trim();
-      return !!myName && mine === myName.trim();
+      if (task.status === "Completed") return false;
+      return ownsTask(task);
+    }
+    function historyItems(task) {
+      return (Array.isArray(task?.history) ? task.history : [])
+        .filter((item) => item && typeof item.status === "string");
+    }
+    function historyLine(task) {
+      const items = historyItems(task);
+      if (items.length < 2) return "";
+      const last = items[items.length - 1];
+      const day = typeof last.at === "string" ? last.at.slice(0, 10) : "";
+      const when = /^\d{4}-\d{2}-\d{2}$/.test(day) ? prettyDate(day) : "";
+      const who = last.by ? ` · ${esc(last.by)}` : "";
+      return `<p class="tiny" style="margin:0.35rem 0 0;">${esc(last.status)}${who}${when ? ` · ${esc(when)}` : ""}</p>`;
+    }
+    function historyDetail(task) {
+      const items = historyItems(task).slice(-6);
+      if (!items.length) return "";
+      const lines = items.map((item) => {
+        const day = typeof item.at === "string" ? item.at.slice(0, 10) : "";
+        const when = /^\d{4}-\d{2}-\d{2}$/.test(day) ? prettyDate(day) : "";
+        return `${esc(item.status)}${item.by ? ` · ${esc(item.by)}` : ""}${when ? ` · ${esc(when)}` : ""}`;
+      });
+      return `<p class="hint" style="margin:0;">Status history</p><p style="margin:0.2rem 0 0;">${lines.join("<br>")}</p>`;
     }
     function statusControl(task) {
       const meta = STATUS_META[task.status] || STATUS_META["In Progress"];
@@ -2627,7 +2722,7 @@ service cloud.firestore {
 
     function cardHtml(task) {
       const meta = STATUS_META[task.status] || STATUS_META["In Progress"];
-      const you = isMine(task.teamMember) ? `<span class="you-pill">You</span>` : "";
+      const you = ownsTask(task) ? `<span class="you-pill">You</span>` : "";
       const ticket = task.ticketId ? `<span class="ticket">${esc(task.ticketId)}</span>` : "";
       const flash = task.id === flashId ? " flash" : "";
       return `<article class="task-card${flash}" data-id="${esc(task.id)}">
@@ -2647,6 +2742,7 @@ service cloud.firestore {
           ${ticket}
         </div>
         <p class="desc">${esc(task.description)}</p>
+        ${historyLine(task)}
         <div class="card-foot">
           <span class="tiny" style="font-weight:700;">${esc(task.workType)}</span>
           ${actionButtons(task)}
@@ -2654,10 +2750,10 @@ service cloud.firestore {
       </article>`;
     }
     function tableHtml(list) {
-      const admin = viewerIsAdmin();
+      const showActions = viewerIsAdmin() || list.some((task) => canEditTask(task));
       const rows = list.map((task) => {
         const ticket = task.ticketId ? `<span class="ticket">${esc(task.ticketId)}</span>` : `<span class="tiny">—</span>`;
-        const you = isMine(task.teamMember) ? `<span class="you-pill">You</span>` : "";
+        const you = ownsTask(task) ? `<span class="you-pill">You</span>` : "";
         const flash = task.id === flashId ? " class=\"flash\"" : "";
         return `<tr data-id="${esc(task.id)}"${flash}>
           <td><strong>${esc(relativeLabel(task.date))}</strong><div class="tiny">${esc(prettyDate(task.date))}</div></td>
@@ -2667,13 +2763,13 @@ service cloud.firestore {
           <td class="tiny" style="font-weight:700;color:#44403c;">${esc(task.workType)}</td>
           <td><div class="clamp-2" title="${esc(oneLine(task.description))}">${esc(task.description)}</div></td>
           <td>${statusControl(task)}</td>
-          ${admin ? `<td>${actionButtons(task)}</td>` : ""}
+          ${showActions ? `<td>${actionButtons(task)}</td>` : ""}
         </tr>`;
       }).join("");
       return `<div class="table-wrap"><table class="tasks">
         <caption class="sr-only">Tasks for the selected month</caption>
         <thead><tr>
-          <th>Date</th><th>Team member</th><th>Module</th><th>Ticket</th><th>Work type</th><th>Description</th><th>Status</th>${admin ? "<th>Actions</th>" : ""}
+          <th>Date</th><th>Team member</th><th>Module</th><th>Ticket</th><th>Work type</th><th>Description</th><th>Status</th>${showActions ? "<th>Actions</th>" : ""}
         </tr></thead>
         <tbody>${rows}</tbody>
       </table></div>`;
@@ -2702,7 +2798,11 @@ service cloud.firestore {
       const monthHas = tasks.some((task) => task.monthKey === filters.month);
       const sig = [
         mode, phase, viewMode, myName, viewerIsAdmin() ? "admin" : "member", filters.month, monthHas ? "1" : "0", flashId || "",
-        visible.map((task) => [task.id, task.date, task.teamMember, task.module, task.ticketId, task.workType, task.status, task.description, task.updatedAt].join("\u001f")).join("\u001e"),
+        visible.map((task) => {
+          const last = historyItems(task);
+          const stamp = last.length ? String(last[last.length - 1].at || "") : "";
+          return [task.id, task.date, task.teamMember, task.module, task.ticketId, task.workType, task.status, task.description, task.updatedAt, task.uid || "", stamp].join("\u001f");
+        }).join("\u001e"),
       ].join("|");
       if (sig === boardKey) return;
       boardKey = sig;
@@ -2930,8 +3030,11 @@ service cloud.firestore {
         description: $(`#${prefix}desc`).value.trim(),
       };
     }
-    function validate(fields, prefix) {
+    function validate(fields, prefix, existingDate) {
       if (!realDate(fields.date)) return { id: `${prefix}date`, message: "Choose a date." };
+      if (!viewerIsAdmin() && fields.date < todayISO() && fields.date !== existingDate) {
+        return { id: `${prefix}date`, message: "Choose today or a later date." };
+      }
       if (fields.teamMember.length < 2) return { id: `${prefix}member`, message: "Enter a name." };
       if (fields.module.length < 2) return { id: `${prefix}module`, message: "Enter a module." };
       if (!WORK_TYPES.includes(fields.workType) || !STATUSES.includes(fields.status)) {
@@ -2956,8 +3059,34 @@ service cloud.firestore {
       field.setAttribute("aria-invalid", "true");
       field.focus();
     }
-    function toPayload(fields, forFirebase) {
-      return {
+    function accountUid(name, previous) {
+      const wanted = String(name || "").trim();
+      const match = directory.find((user) => String(user.name || "").trim() === wanted);
+      if (match) return match.id;
+      if (previous && previous.uid && String(previous.teamMember || "").trim() === wanted) return previous.uid;
+      if (authUser && wanted && wanted === String(myName || "").trim()) return authUser.uid;
+      return previous?.uid || authUser?.uid || "";
+    }
+    function stampHistory(status, actor) {
+      return { status, by: String(actor || "Teammate").slice(0, 60), at: new Date().toISOString() };
+    }
+    function nextHistory(task, status, actor) {
+      const prior = historyItems(task).slice(-19).map((item) => ({
+        status: item.status,
+        by: String(item.by || ""),
+        at: typeof item.at === "string" ? item.at : new Date().toISOString(),
+      }));
+      if (!prior.length || prior[prior.length - 1].status !== status) prior.push(stampHistory(status, actor));
+      return prior;
+    }
+    function duplicateTicket(fields, ignoreId) {
+      const ticket = String(fields.ticketId || "").trim().toLowerCase();
+      if (!ticket) return null;
+      const month = fields.date.slice(0, 7);
+      return tasks.find((task) => task.id !== ignoreId && task.monthKey === month && String(task.ticketId || "").trim().toLowerCase() === ticket) || null;
+    }
+    function toPayload(fields, forFirebase, previous) {
+      const payload = {
         date: fields.date,
         monthKey: fields.date.slice(0, 7),
         teamMember: fields.teamMember,
@@ -2966,8 +3095,12 @@ service cloud.firestore {
         description: fields.description,
         workType: fields.workType,
         status: fields.status,
+        history: nextHistory(previous, fields.status, myName || fields.teamMember),
         updatedAt: forFirebase ? serverTimestamp() : Date.now(),
       };
+      const uid = accountUid(fields.teamMember, previous);
+      if (uid) payload.uid = uid;
+      return payload;
     }
 
     function rememberName(name, updateForm) {
@@ -2986,11 +3119,25 @@ service cloud.firestore {
       if (writeLock) return;
       const fields = readFields("field-");
       if (myName) fields.teamMember = myName;
-      const problem = validate(fields, "field-");
+      const problem = validate(fields, "field-", null);
       if (problem) {
         showFormError("#form-error", problem);
         return;
       }
+      const dup = duplicateTicket(fields);
+      if (dup) {
+        askConfirm({
+          title: "This ticket is already logged",
+          body: `${fields.ticketId} is already on a task for ${dup.teamMember} this month.`,
+          confirmLabel: "Add anyway",
+          onConfirm: () => commitAdd(fields),
+        });
+        return;
+      }
+      await commitAdd(fields);
+    }
+    async function commitAdd(fields) {
+      if (writeLock) return;
       clearInvalid();
       $("#form-error").textContent = "";
       writeLock = true;
@@ -3039,9 +3186,13 @@ service cloud.firestore {
     async function updateStatus(id, status) {
       const task = tasks.find((item) => item.id === id);
       if (!task || !canChangeStatus(task) || !STATUSES.includes(status) || task.status === status) return;
+      const history = nextHistory(task, status, myName);
+      const owner = accountUid(task.teamMember, task);
       if (mode === "sandbox") {
         const stored = sandboxTasks.find((item) => item.id === id);
         if (!stored || stored.status === status) return;
+        task.history = history;
+        if (owner) task.uid = owner;
         task.status = status;
         task.updatedAt = Date.now();
         tasks = sandboxTasks;
@@ -3052,7 +3203,9 @@ service cloud.firestore {
         return;
       }
       try {
-        await updateDoc(doc(db, COLLECTION, id), { status, updatedAt: serverTimestamp() });
+        const patch = { status, history, updatedAt: serverTimestamp() };
+        if (owner) patch.uid = owner;
+        await updateDoc(doc(db, COLLECTION, id), patch);
         toast("Status updated");
       } catch (err) {
         boardKey = "";
@@ -3062,18 +3215,23 @@ service cloud.firestore {
     }
 
     function openEdit(id) {
-      if (!viewerIsAdmin()) return;
       const task = tasks.find((item) => item.id === id);
-      if (!task) return;
+      if (!task || !canEditTask(task)) return;
       editingId = id;
-      $("#edit-date").value = task.date;
-      $("#edit-member").value = task.teamMember;
+      const dateInput = $("#edit-date");
+      dateInput.value = task.date;
+      if (viewerIsAdmin() || task.date < todayISO()) dateInput.removeAttribute("min");
+      else dateInput.min = todayISO();
+      const member = $("#edit-member");
+      member.value = task.teamMember;
+      member.readOnly = !viewerIsAdmin();
       $("#edit-module").value = task.module;
       $("#edit-ticket").value = task.ticketId;
       $("#edit-type").value = task.workType;
       $("#edit-status").value = task.status;
-      $("#edit-status").disabled = task.status === "Completed";
+      $("#edit-status").disabled = false;
       $("#edit-desc").value = task.description;
+      $("#edit-history").innerHTML = historyDetail(task);
       $("#edit-error").textContent = "";
       clearInvalid();
       openModal("#edit");
@@ -3081,27 +3239,43 @@ service cloud.firestore {
     }
     async function saveEdit(event) {
       event.preventDefault();
-      if (!viewerIsAdmin()) return;
-      const fields = readFields("edit-");
       const existing = tasks.find((item) => item.id === editingId);
-      if (existing && existing.status === "Completed") fields.status = "Completed";
-      const problem = validate(fields, "edit-");
+      if (!existing || !canEditTask(existing)) return;
+      const fields = readFields("edit-");
+      if (!viewerIsAdmin()) {
+        fields.teamMember = myName || existing.teamMember;
+        if (existing.status === "Completed") return;
+      }
+      const problem = validate(fields, "edit-", existing.date);
       if (problem) {
         showFormError("#edit-error", problem);
         return;
       }
-      const id = editingId;
+      const dup = duplicateTicket(fields, existing.id);
+      if (dup) {
+        askConfirm({
+          title: "This ticket is already logged",
+          body: `${fields.ticketId} is already on a task for ${dup.teamMember} this month.`,
+          confirmLabel: "Save anyway",
+          onConfirm: () => commitEdit(existing, fields),
+        });
+        return;
+      }
+      await commitEdit(existing, fields);
+    }
+    async function commitEdit(existing, fields) {
+      const id = existing.id;
       const button = $("#edit-save");
       button.disabled = true;
       try {
         if (mode === "sandbox") {
           const index = sandboxTasks.findIndex((task) => task.id === id);
           if (index < 0) throw new Error("That task is no longer on the board.");
-          sandboxTasks[index] = { ...sandboxTasks[index], ...toPayload(fields, false) };
+          sandboxTasks[index] = { ...sandboxTasks[index], ...toPayload(fields, false, sandboxTasks[index]) };
           tasks = sandboxTasks;
           persistSandbox();
         } else {
-          await updateDoc(doc(db, COLLECTION, id), toPayload(fields, true));
+          await updateDoc(doc(db, COLLECTION, id), toPayload(fields, true, existing));
         }
         flashId = id;
         boardKey = "";

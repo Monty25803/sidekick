@@ -48,20 +48,39 @@ service cloud.firestore {
     function ownName() {
       return get(/databases/$(database)/documents/sidekick_users/$(request.auth.uid)).data.name;
     }
+    function two(n) {
+      return n < 10 ? '0' + string(n) : string(n);
+    }
+    function ymd(t) {
+      return string(t.year()) + '-' + two(t.month()) + '-' + two(t.day());
+    }
+    function recentEnough(date) {
+      return date is string && date >= ymd(request.time);
+    }
+    function ownsExisting() {
+      return resource.data.uid == request.auth.uid
+        || (!resource.data.keys().hasAny(['uid']) && resource.data.teamMember == ownName());
+    }
     match /sidekick_tasks/{taskId} {
       allow read: if approved();
       allow create: if approved()
         && request.resource.data.teamMember is string
         && request.resource.data.teamMember.size() >= 2
-        && (isAdmin() || request.resource.data.teamMember == ownName());
-      allow update: if (resource.data.status != 'Completed' || request.resource.data.status == 'Completed') && (
-        isAdmin()
-        || (
-          approved()
-          && resource.data.teamMember == ownName()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
-          && request.resource.data.status in ['In Progress', 'Completed', 'Blocked', 'Pending Review']
-        )
+        && request.resource.data.date is string
+        && (isAdmin() || (
+          request.resource.data.teamMember == ownName()
+          && request.resource.data.uid == request.auth.uid
+          && recentEnough(request.resource.data.date)
+        ));
+      allow update: if isAdmin() || (
+        approved()
+        && resource.data.status != 'Completed'
+        && ownsExisting()
+        && request.resource.data.teamMember == ownName()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status in ['In Progress', 'Completed', 'Blocked', 'Pending Review']
+        && (recentEnough(request.resource.data.date) || request.resource.data.date == resource.data.date)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['date', 'monthKey', 'teamMember', 'module', 'ticketId', 'description', 'workType', 'status', 'updatedAt', 'history', 'uid'])
       );
       allow delete: if isAdmin();
     }

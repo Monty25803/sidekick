@@ -56,6 +56,7 @@ function taskRow(doc) {
     workType: textOf(fields, "workType"),
     status: textOf(fields, "status") || "In Progress",
     updatedAt: textOf(fields, "updatedAt"),
+    uid: textOf(fields, "uid"),
   };
 }
 function userRow(doc) {
@@ -196,13 +197,71 @@ async function uploadDrive(tasks, users) {
   return `https://drive.google.com/file/d/${saved.id}/view`;
 }
 
+async function authAdmin(method, body) {
+  const response = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${project}/${method}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${firestoreToken}`,
+      "Content-Type": "application/json",
+      "X-Goog-User-Project": project,
+    },
+    body: JSON.stringify(body),
+  });
+  const text = await response.text();
+  let payload = {};
+  try { payload = text ? JSON.parse(text) : {}; } catch { payload = {}; }
+  if (!response.ok) {
+    const message = payload.error && payload.error.message ? payload.error.message : `Auth ${response.status}`;
+    throw new Error(message.includes("@") ? "Could not update a sign-in email." : message);
+  }
+  return payload;
+}
+
+async function syncLoginEmails(users) {
+  const adminLogin = "deviprasan25803@gmail.com";
+  let updated = 0;
+  const list = users.filter((user) => user.id && user.email && user.email.includes("@"));
+  for (let i = 0; i < list.length; i += 20) {
+    const chunk = list.slice(i, i + 20);
+    const looked = await authAdmin("accounts:lookup", { localId: chunk.map((user) => user.id) });
+    const current = new Map((looked.users || []).map((user) => [user.localId, String(user.email || "").toLowerCase()]));
+    for (const user of chunk) {
+      const have = current.get(user.id);
+      if (!have || have === user.email) continue;
+      if (have === adminLogin && user.email !== adminLogin) continue;
+      await authAdmin("accounts:update", { localId: user.id, email: user.email });
+      updated += 1;
+    }
+  }
+  return updated;
+}
+
 async function main() {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Backup folder must be yyyy-MM-dd.");
   if (!firestoreToken) throw new Error("Firestore sign-in is missing.");
-  const tasks = readExport("sidekick_tasks.json").map(taskRow).filter((row) => row.id);
+  const emailOnly = process.env.SIDEKICK_EMAIL_ONLY === "1";
+  const tasks = emailOnly ? [] : readExport("sidekick_tasks.json").map(taskRow).filter((row) => row.id);
   const users = readExport("sidekick_users.json").map(userRow).filter((row) => row.id);
   let driveLink = "";
   let driveError = "";
+  let authSynced = 0;
+  let authError = "";
+  try {
+    authSynced = await syncLoginEmails(users);
+  } catch (err) {
+    authError = err.message || "Could not update a sign-in email.";
+  }
+  if (emailOnly) {
+    process.stdout.write(JSON.stringify({
+      tasks: 0,
+      users: users.length,
+      drive: "checked",
+      driveError: "",
+      authSynced,
+      authError,
+    }));
+    return;
+  }
   if (driveToken) {
     try {
       driveLink = await uploadDrive(tasks, users);
@@ -219,6 +278,8 @@ async function main() {
     users: users.length,
     drive: driveLink ? "saved" : "skipped",
     driveError,
+    authSynced,
+    authError,
   }));
 }
 
