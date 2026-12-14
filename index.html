@@ -41,7 +41,10 @@
       margin: 0;
       font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
       color: var(--ink);
-      background: #f3f4f6;
+      background:
+        radial-gradient(920px 420px at 0% -8%, rgba(49, 46, 129, 0.09), transparent 58%),
+        radial-gradient(760px 360px at 100% 0%, rgba(245, 158, 11, 0.14), transparent 52%),
+        #f6f3ec;
     }
     ::selection { background: #fde68a; color: var(--navy); }
     :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
@@ -55,14 +58,51 @@
       background: var(--navy);
       color: white;
     }
+    .page-gutter {
+      width: 100%;
+      padding-left: clamp(0.85rem, 2vw, 2rem);
+      padding-right: clamp(0.85rem, 2vw, 2rem);
+    }
     .header-inner {
-      max-width: 80rem;
-      margin: 0 auto;
-      padding: 0.8rem 1rem;
+      margin: 0;
+      padding-top: 0.75rem;
+      padding-bottom: 0.4rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.75rem 1rem;
+    }
+    .app-nav { background: #17153d; }
+    .nav-row {
+      display: flex;
+      gap: 0.3rem;
+      padding-top: 0.1rem;
+      padding-bottom: 0.45rem;
+      overflow-x: auto;
+    }
+    .nav-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      border: 0;
+      background: transparent;
+      color: #c7d2fe;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.08); color: white; }
+    .nav-item.is-on { background: white; color: var(--navy); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16); }
+    .nav-item svg { width: 1.05rem; height: 1.05rem; flex: none; pointer-events: none; }
+    .nav-item .count-pill { background: rgba(255, 255, 255, 0.16); color: white; }
+    .nav-item.is-on .count-pill { background: #f59e0b; color: #1e1b4b; }
+    @media (max-width: 640px) {
+      .nav-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+      .nav-item { padding-inline: 0.35rem; font-size: 0.82rem; }
     }
     .brand { display: flex; align-items: center; gap: 0.75rem; margin-right: auto; min-width: 0; }
     .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
@@ -164,32 +204,38 @@
     .icon-btn.light { color: white; background: rgba(255, 255, 255, 0.08); }
     .icon-btn.light:hover { background: rgba(255, 255, 255, 0.16); color: white; }
 
-    .wrap { max-width: 80rem; margin: 0 auto; padding: 1.15rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .wrap { margin: 0; padding-top: 1.1rem; padding-bottom: 2.5rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+    .view-stack { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+    @media (min-width: 960px) {
+      .dash-admin:has(> :not([hidden]) ~ :not([hidden])) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        align-items: start;
+      }
+    }
     .panel {
       background: white;
-      border: 1px solid #e6e8ee;
-      border-radius: 1rem;
-      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-      padding: 1rem 1.05rem 1.1rem;
+      border: 1px solid rgba(30, 27, 75, 0.06);
+      border-radius: 1.2rem;
+      box-shadow: 0 12px 32px rgba(30, 27, 75, 0.06);
+      padding: 1.15rem 1.2rem 1.25rem;
     }
     #approvals.is-waiting { border-color: #f59e0b; background: #fffbeb; }
     #approvals .count-pill { background: #f59e0b; color: #1e1b4b; }
-    .section-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+    .section-title { font-size: 1.2rem; font-weight: 800; color: var(--navy); letter-spacing: -0.03em; }
     .hint { color: #57534e; font-size: 0.88rem; line-height: 1.45; }
     .tiny { color: #57534e; font-size: 0.78rem; line-height: 1.4; }
     .form-error { min-height: 1.15rem; margin: 0.35rem 0 0; color: #be123c; font-size: 0.84rem; font-weight: 700; }
 
-    .stat-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    @media (min-width: 1100px) {
-      .stat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    }
+    .stat-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
     .stat-card {
       text-align: left;
       background: white;
-      border-radius: 1rem;
-      padding: 0.9rem 1rem 0.85rem;
-      border: 1px solid #e6e8ee;
-      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+      border-radius: 1.2rem;
+      padding: 1rem 1.05rem 0.95rem;
+      border: 1px solid rgba(30, 27, 75, 0.06);
+      box-shadow: 0 12px 32px rgba(30, 27, 75, 0.06);
       color: inherit;
       cursor: pointer;
     }
@@ -211,7 +257,7 @@
     .tone-amber { background: #fef3c7; color: #b45309; }
     .tone-coral { background: #ffe4e6; color: #be123c; }
     .tone-violet { background: #ede9fe; color: #6d28d9; }
-    .stat-n { margin: 0.55rem 0 0; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; color: var(--navy); line-height: 1; }
+    .stat-n { margin: 0.65rem 0 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; color: var(--navy); line-height: 1; }
     .stat-label { display: block; margin-top: 0.28rem; font-size: 0.8rem; font-weight: 700; color: #57534e; }
 
     .form-toggle {
@@ -237,12 +283,12 @@
     .lbl { display: block; margin-bottom: 0.3rem; font-size: 0.75rem; font-weight: 800; color: #44403c; }
     .field, .field-area {
       width: 100%;
-      border-radius: 0.7rem;
-      border: 1px solid #e4e4e7;
-      background: #fff;
+      border-radius: 0.85rem;
+      border: 1px solid #e7e5e4;
+      background: #fffcf8;
       color: var(--ink);
-      padding: 0.62rem 0.75rem;
-      font-size: 0.92rem;
+      padding: 0.72rem 0.85rem;
+      font-size: 0.94rem;
     }
     .field:focus, .field-area:focus {
       outline: none;
@@ -318,18 +364,24 @@
     }
     .view-btn[aria-pressed="true"] { background: white; color: var(--navy); box-shadow: 0 1px 3px rgba(30, 27, 75, 0.12); }
 
-    .cards { display: grid; gap: 0.8rem; }
-    @media (min-width: 760px) { .cards { grid-template-columns: 1fr 1fr; } }
-    @media (min-width: 1200px) { .cards { grid-template-columns: 1fr 1fr 1fr; } }
+    .cards { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+    .report-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.85rem; }
+    .report-head .field { min-width: min(100%, 16rem); }
+    .section-kicker { margin: 0; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); font-weight: 800; }
+    .report-layout { display: grid; gap: 1rem; align-items: start; }
+    @media (min-width: 900px) {
+      .report-layout { grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); }
+    }
     .task-card {
       position: relative;
       overflow: hidden;
       background: white;
-      border-radius: 1rem;
-      border: 1px solid #e6e8ee;
-      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-      padding: 0.95rem 1rem 0.85rem 1.15rem;
+      border-radius: 1.15rem;
+      border: 1px solid rgba(30, 27, 75, 0.06);
+      box-shadow: 0 10px 28px rgba(30, 27, 75, 0.05);
+      padding: 1rem 1.05rem 0.95rem 1.2rem;
     }
+    .task-card:hover { border-color: #c7d2fe; }
     .stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
     .stripe-progress { background: #f59e0b; }
     .stripe-done { background: #0d9488; }
@@ -665,7 +717,10 @@
       display: grid;
       place-items: center;
       padding: 1.5rem;
-      background: #e7e9ee;
+      background:
+        radial-gradient(720px 360px at 10% 0%, rgba(49, 46, 129, 0.12), transparent 60%),
+        radial-gradient(640px 320px at 100% 100%, rgba(245, 158, 11, 0.16), transparent 55%),
+        #efeae2;
     }
     .auth-shell {
       width: min(100%, 920px);
@@ -908,6 +963,10 @@
           <p id="auth-wait-copy"></p>
           <button type="button" class="btn btn-soft" id="auth-signout">Sign out</button>
         </div>
+        <div id="auth-restore" class="wait-card" hidden>
+          <h2>Opening your board</h2>
+          <p>Your sign-in is saved on this browser.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -915,7 +974,7 @@
   <a class="skip" href="#board">Skip to tasks</a>
 
   <header class="site-header">
-    <div class="header-inner">
+    <div class="header-inner page-gutter">
       <div class="brand">
         <svg id="brand-mark" class="logo-mark" viewBox="0 0 80 80" aria-hidden="true">
           <defs>
@@ -970,11 +1029,6 @@
           <span class="conn-dot" aria-hidden="true"></span>
           <span id="conn-label">Sandbox / Offline Mode</span>
         </div>
-        <button type="button" class="btn btn-amber" id="open-report">
-          <i data-lucide="file-text" class="h-4 w-4"></i>
-          <span>Monthly report</span>
-          <span class="count-pill" id="report-count">0</span>
-        </button>
         <button type="button" class="btn btn-soft" id="open-people" hidden>
           <i data-lucide="users" class="h-4 w-4"></i>
           <span>People</span>
@@ -986,15 +1040,34 @@
         </button>
       </div>
     </div>
+    <nav class="app-nav" aria-label="Sections">
+      <div class="nav-row page-gutter">
+        <button type="button" class="nav-item is-on" data-nav="dashboard" aria-current="page">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="log">
+          <i data-lucide="plus"></i>
+          <span>Log task</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="report">
+          <i data-lucide="file-text"></i>
+          <span>Report</span>
+          <span class="count-pill" id="report-count">0</span>
+        </button>
+      </div>
+    </nav>
     <div class="brand-bar"></div>
   </header>
 
-  <main class="wrap" id="main">
+  <main class="wrap page-gutter" id="main">
     <div class="sync-banner" id="sync-banner" hidden>
       <p id="sync-banner-text"></p>
       <button type="button" class="btn btn-soft" id="sync-banner-settings" hidden>Open settings</button>
     </div>
 
+    <div class="view-stack" id="view-dashboard" data-view="dashboard">
+    <div class="dash-admin">
     <section class="panel" id="approvals" hidden aria-labelledby="approvals-title">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;">
         <h2 class="section-title" id="approvals-title" style="margin:0;">Approvals</h2>
@@ -1011,6 +1084,7 @@
       <p class="hint" id="backup-drive-note" style="margin:0.45rem 0 0;"></p>
       <div id="backup-list" style="margin-top:0.35rem;"></div>
     </section>
+    </div>
 
     <section aria-label="Task totals">
       <div class="stat-grid" id="stats">
@@ -1040,69 +1114,6 @@
           <span class="stat-label">Pending Review</span>
         </button>
       </div>
-    </section>
-
-    <section class="panel" aria-labelledby="form-heading">
-      <button type="button" class="form-toggle" id="form-toggle" aria-expanded="true" aria-controls="form-body">
-        <span class="section-title" id="form-heading">Log work</span>
-        <i data-lucide="chevron-down" class="h-5 w-5"></i>
-      </button>
-      <div id="form-body">
-        <form id="task-form">
-          <div class="grid-4">
-            <div>
-              <label class="lbl" for="field-date">Date</label>
-              <input class="field" type="date" id="field-date" required />
-            </div>
-            <div>
-              <label class="lbl" for="field-member">Team member</label>
-              <input class="field" id="field-member" maxlength="60" readonly />
-            </div>
-            <div>
-              <label class="lbl" for="field-module">Module / area</label>
-              <input class="field" id="field-module" list="module-list" maxlength="60" placeholder="Inventory, Mobile App, API…" />
-            </div>
-            <div>
-              <label class="lbl" for="field-ticket">Ticket ID <span class="tiny">(optional)</span></label>
-              <input class="field" id="field-ticket" maxlength="40" placeholder="JIRA-1234, GH-42" autocomplete="off" />
-            </div>
-          </div>
-          <div class="grid-2" style="margin-top:0.75rem;">
-            <div>
-              <label class="lbl" for="field-type">Work type</label>
-              <select class="field" id="field-type">
-                <option>Feature Development</option>
-                <option>Bug Fix</option>
-                <option>Support &amp; Maintenance</option>
-                <option>Testing / Deployment</option>
-                <option>Research &amp; Planning</option>
-              </select>
-            </div>
-            <div>
-              <label class="lbl" for="field-status">Status</label>
-              <select class="field" id="field-status">
-                <option selected>In Progress</option>
-                <option>Completed</option>
-                <option>Blocked</option>
-                <option>Pending Review</option>
-              </select>
-            </div>
-          </div>
-          <div style="margin-top:0.75rem;">
-            <label class="lbl" for="field-desc">Work description</label>
-            <textarea class="field-area" id="field-desc" maxlength="2000" placeholder="What you worked on"></textarea>
-          </div>
-          <p class="form-error" id="form-error" role="alert"></p>
-          <div class="form-actions" style="justify-content:flex-end;">
-            <button type="submit" class="btn btn-primary" id="add-btn">
-              <i data-lucide="plus" class="h-4 w-4"></i>
-              <span>Add Task</span>
-            </button>
-          </div>
-        </form>
-      </div>
-      <datalist id="module-list"></datalist>
-      <datalist id="member-suggestions"></datalist>
     </section>
 
     <section class="panel" aria-labelledby="board-heading">
@@ -1163,33 +1174,88 @@
         <p class="hint">Loading Sidekick…</p>
       </div>
     </section>
-  </main>
+    </div>
 
-  <div class="drawer-root" id="drawer-root" hidden>
-    <div class="drawer-backdrop" data-dismiss="drawer"></div>
-    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-      <div class="drawer-hero">
-        <div>
-          <p class="eyebrow">Monthly report</p>
-          <h2 id="drawer-title">This month</h2>
-        </div>
-        <button type="button" class="icon-btn light" id="drawer-close" aria-label="Close report">
-          <i data-lucide="x" class="h-5 w-5"></i>
-        </button>
+    <section class="panel view-stack" id="view-log" data-view="log" hidden aria-labelledby="form-heading">
+      <h2 class="section-title" id="form-heading">Log task</h2>
+      <div id="form-body">
+        <form id="task-form">
+          <div class="grid-4">
+            <div>
+              <label class="lbl" for="field-date">Date</label>
+              <input class="field" type="date" id="field-date" required />
+            </div>
+            <div>
+              <label class="lbl" for="field-member">Team member</label>
+              <input class="field" id="field-member" maxlength="60" readonly />
+            </div>
+            <div>
+              <label class="lbl" for="field-module">Module / area</label>
+              <input class="field" id="field-module" list="module-list" maxlength="60" placeholder="Inventory, Mobile App, API…" />
+            </div>
+            <div>
+              <label class="lbl" for="field-ticket">Ticket ID <span class="tiny">(optional)</span></label>
+              <input class="field" id="field-ticket" maxlength="40" placeholder="JIRA-1234, GH-42" autocomplete="off" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:0.75rem;">
+            <div>
+              <label class="lbl" for="field-type">Work type</label>
+              <select class="field" id="field-type">
+                <option>Feature Development</option>
+                <option>Bug Fix</option>
+                <option>Support &amp; Maintenance</option>
+                <option>Testing / Deployment</option>
+                <option>Research &amp; Planning</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl" for="field-status">Status</label>
+              <select class="field" id="field-status">
+                <option selected>In Progress</option>
+                <option>Completed</option>
+                <option>Blocked</option>
+                <option>Pending Review</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:0.75rem;">
+            <label class="lbl" for="field-desc">Work description</label>
+            <textarea class="field-area" id="field-desc" maxlength="2000" placeholder="What you worked on"></textarea>
+          </div>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <div class="form-actions" style="justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary" id="add-btn">
+              <i data-lucide="plus" class="h-4 w-4"></i>
+              <span>Add Task</span>
+            </button>
+          </div>
+        </form>
       </div>
-      <div class="drawer-body">
+      <datalist id="module-list"></datalist>
+      <datalist id="member-suggestions"></datalist>
+    </section>
+
+    <section class="panel view-stack" id="view-report" data-view="report" hidden aria-labelledby="drawer-title">
+      <div class="report-head">
         <div>
-          <label class="lbl" for="report-month" style="color:#57534e;">Report month</label>
+          <p class="section-kicker">Report</p>
+          <h2 class="section-title" id="drawer-title" style="margin:0.15rem 0 0;">This month</h2>
+        </div>
+        <div>
+          <label class="lbl" for="report-month">Report month</label>
           <select class="field" id="report-month" aria-label="Report month"></select>
         </div>
-        <div class="report-kpis" aria-label="Export totals">
-          <span>Total <strong id="r-total">0</strong></span>
-          <span>Completed <strong id="r-completed">0</strong></span>
-          <span>In progress <strong id="r-progress">0</strong></span>
-          <span>Blocked <strong id="r-blocked">0</strong></span>
-          <span>Pending review <strong id="r-review">0</strong></span>
-        </div>
-        <p class="filter-note" id="report-filter-note" hidden></p>
+      </div>
+      <div class="report-kpis" aria-label="Export totals">
+        <span>Total <strong id="r-total">0</strong></span>
+        <span>Completed <strong id="r-completed">0</strong></span>
+        <span>In progress <strong id="r-progress">0</strong></span>
+        <span>Blocked <strong id="r-blocked">0</strong></span>
+        <span>Pending review <strong id="r-review">0</strong></span>
+      </div>
+      <p class="filter-note" id="report-filter-note" hidden></p>
+      <div class="report-layout">
         <div class="stack">
           <button type="button" class="btn btn-primary btn-block" id="btn-csv">
             <i data-lucide="download" class="h-4 w-4"></i>
@@ -1204,27 +1270,29 @@
             <span>Copy email</span>
           </button>
         </div>
-        <div class="tabs" role="tablist" aria-label="Report preview">
-          <button type="button" class="tab is-on" data-tab="summary" role="tab" aria-selected="true">Summary</button>
-          <button type="button" class="tab" data-tab="email" role="tab" aria-selected="false">Email</button>
-          <button type="button" class="tab" data-tab="csv" role="tab" aria-selected="false">CSV</button>
-        </div>
-        <div id="tab-summary" role="tabpanel">
-          <div class="report-doc" id="pretty-report"></div>
-          <details style="margin-top:0.8rem;">
-            <summary class="tiny" style="cursor:pointer;font-weight:800;">Markdown</summary>
-            <pre class="mono-preview" id="md-raw" style="margin-top:0.45rem;"></pre>
-          </details>
-        </div>
-        <div id="tab-email" role="tabpanel" hidden>
-          <pre class="letter" id="email-preview"></pre>
-        </div>
-        <div id="tab-csv" role="tabpanel" hidden>
-          <pre class="mono-preview" id="csv-raw"></pre>
+        <div>
+          <div class="tabs" role="tablist" aria-label="Report preview">
+            <button type="button" class="tab is-on" data-tab="summary" role="tab" aria-selected="true">Summary</button>
+            <button type="button" class="tab" data-tab="email" role="tab" aria-selected="false">Email</button>
+            <button type="button" class="tab" data-tab="csv" role="tab" aria-selected="false">CSV</button>
+          </div>
+          <div id="tab-summary" role="tabpanel" style="margin-top:0.8rem;">
+            <div class="report-doc" id="pretty-report"></div>
+            <details style="margin-top:0.8rem;">
+              <summary class="tiny" style="cursor:pointer;font-weight:800;">Markdown</summary>
+              <pre class="mono-preview" id="md-raw" style="margin-top:0.45rem;"></pre>
+            </details>
+          </div>
+          <div id="tab-email" role="tabpanel" hidden>
+            <pre class="letter" id="email-preview"></pre>
+          </div>
+          <div id="tab-csv" role="tabpanel" hidden>
+            <pre class="mono-preview" id="csv-raw"></pre>
+          </div>
         </div>
       </div>
-    </aside>
-  </div>
+    </section>
+  </main>
 
   <div class="modal-root" id="settings" hidden>
     <div class="modal-backdrop" data-dismiss="settings"></div>
@@ -1402,14 +1470,6 @@ service cloud.firestore {
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    try {
-      if (localStorage.getItem("sidekick_form_open") === "0") {
-        document.getElementById("form-body").hidden = true;
-        document.getElementById("form-toggle").setAttribute("aria-expanded", "false");
-      }
-    } catch (e) { /* private mode */ }
-  </script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script type="module">
     import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1428,6 +1488,8 @@ service cloud.firestore {
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import {
       getAuth,
+      setPersistence,
+      browserLocalPersistence,
       onAuthStateChanged,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
@@ -1449,6 +1511,8 @@ service cloud.firestore {
       setup: "sidekick_setup_done",
       view: "sidekick_view",
       formOpen: "sidekick_form_open",
+      page: "sidekick_page",
+      session: "sidekick_session",
       admin: "sidekick_admin_email",
     };
     const CONFIG_KEYS = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
@@ -1575,6 +1639,9 @@ service cloud.firestore {
       set(key, value) {
         try { localStorage.setItem(key, value); return true; } catch { return false; }
       },
+      remove(key) {
+        try { localStorage.removeItem(key); } catch { /* ignore */ }
+      },
     };
 
     let mode = "sandbox";
@@ -1585,6 +1652,7 @@ service cloud.firestore {
     let myName = "";
     let lastAppliedName = "";
     let viewMode = "cards";
+    let page = "dashboard";
     let firebaseApp = null;
     let db = null;
     let auth = null;
@@ -1905,19 +1973,23 @@ service cloud.firestore {
       const gate = $("#auth-gate");
       const forms = $("#auth-forms");
       const wait = $("#auth-wait");
+      const restore = $("#auth-restore");
       ["header", "#main"].forEach((sel) => {
         const el = $(sel);
         if (el) el.toggleAttribute("inert", next !== "ready");
       });
       if (next === "ready") {
+        if (authUser) store.set(LS.session, "1");
         gate.hidden = true;
         document.body.classList.remove("overflow-hidden");
       } else {
         gate.hidden = false;
         document.body.classList.add("overflow-hidden");
         const waiting = next === "pending" || next === "rejected";
-        forms.hidden = waiting;
+        const restoring = next === "restoring";
+        forms.hidden = waiting || restoring;
         wait.hidden = !waiting;
+        if (restore) restore.hidden = !restoring;
         if (waiting) {
           $("#auth-wait-title").textContent = next === "rejected" ? "Access declined" : "Waiting for approval";
           $("#auth-wait-copy").textContent = authUser?.email || "";
@@ -1965,6 +2037,7 @@ service cloud.firestore {
       firebaseApp = initializeApp(cfg, "sidekick");
       db = getFirestore(firebaseApp);
       auth = getAuth(firebaseApp);
+      await setPersistence(auth, browserLocalPersistence);
     }
     function bindAuth() {
       if (!auth || authUnsub) return;
@@ -2340,6 +2413,7 @@ service cloud.firestore {
       const gen = ++authGen;
       authUser = user;
       if (!user) {
+        store.remove(LS.session);
         stopProfileWatch();
         stopDirectory();
         stopLive();
@@ -3009,7 +3083,7 @@ service cloud.firestore {
       renderStats(base, filters);
       renderResultMeta(visible, filters);
       renderBoard(visible, filters);
-      if (!$("#drawer-root").hidden) renderReport();
+      if (page === "report") renderReport();
       icons();
     }
     function renderFromData() {
@@ -3358,7 +3432,7 @@ service cloud.firestore {
     }
 
     function syncOverlay() {
-      const locked = ["#settings", "#edit", "#confirm", "#people", "#drawer-root"].some((sel) => !$(sel).hidden);
+      const locked = ["#settings", "#edit", "#confirm", "#people"].some((sel) => !$(sel).hidden);
       document.body.classList.toggle("overflow-hidden", locked);
       ["header", "#main"].forEach((sel) => {
         const el = $(sel);
@@ -3389,36 +3463,31 @@ service cloud.firestore {
       }
       syncOverlay();
     }
-    function openDrawer() {
-      const root = $("#drawer-root");
-      const pending = hideTimers.get("#drawer-root");
-      if (pending) clearTimeout(pending);
-      focusStack.push(document.activeElement);
-      hideNamePop();
-      root.hidden = false;
-      requestAnimationFrame(() => root.classList.add("is-open"));
-      renderView();
-      syncOverlay();
-      $("#drawer-close").focus();
-    }
-    function closeDrawer() {
-      const root = $("#drawer-root");
-      root.classList.remove("is-open");
-      const timer = setTimeout(() => {
-        root.hidden = true;
-        syncOverlay();
-      }, 220);
-      hideTimers.set("#drawer-root", timer);
-      const previous = focusStack.pop();
-      if (previous && previous.isConnected) setTimeout(() => previous.focus(), 230);
-      syncOverlay();
+    function showPage(name, focusLog) {
+      const next = ["dashboard", "log", "report"].includes(name) ? name : "dashboard";
+      page = next;
+      store.set(LS.page, next);
+      $$("[data-view]").forEach((el) => {
+        el.hidden = el.dataset.view !== next;
+      });
+      $$("[data-nav]").forEach((btn) => {
+        const on = btn.dataset.nav === next;
+        btn.classList.toggle("is-on", on);
+        if (on) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
+      });
+      if (next === "report") renderReport();
+      if (next === "log" && focusLog) {
+        const desc = $("#field-desc");
+        if (desc) desc.focus();
+      }
+      icons();
     }
     function closeTop() {
       if (!$("#confirm").hidden) { closeModal("#confirm"); pendingConfirm = null; return; }
       if (!$("#people").hidden) { closeModal("#people"); return; }
       if (!$("#edit").hidden) { closeModal("#edit"); return; }
       if (!$("#settings").hidden) { closeSettings(); return; }
-      if (!$("#drawer-root").hidden) { closeDrawer(); return; }
       hideNamePop();
     }
 
@@ -3531,11 +3600,6 @@ service cloud.firestore {
       boardKey = "";
       renderView();
     }
-    function setFormOpen(open) {
-      $("#form-body").hidden = !open;
-      $("#form-toggle").setAttribute("aria-expanded", open ? "true" : "false");
-      store.set(LS.formOpen, open ? "1" : "0");
-    }
     function clearFilters() {
       $("#filter-member").value = "";
       $("#filter-status").value = "";
@@ -3608,8 +3672,8 @@ service cloud.firestore {
           $("#task-form").requestSubmit();
         }
       });
-      $("#form-toggle").addEventListener("click", () => {
-        setFormOpen($("#form-body").hidden);
+      $$("[data-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => showPage(btn.dataset.nav, true));
       });
       ["#filter-month", "#filter-member", "#filter-status", "#filter-type"].forEach((sel) => {
         $(sel).addEventListener("change", renderView);
@@ -3641,8 +3705,6 @@ service cloud.firestore {
         if (action.dataset.action === "reset") confirmReset();
         if (action.dataset.action === "clear") clearFilters();
       });
-      $("#open-report").addEventListener("click", openDrawer);
-      $("#drawer-close").addEventListener("click", closeDrawer);
       $("#open-settings").addEventListener("click", openSettings);
       $("#sync-banner-settings").addEventListener("click", openSettings);
       $("#settings-save").addEventListener("click", applySettings);
@@ -3703,6 +3765,7 @@ service cloud.firestore {
         }
       });
       async function leave() {
+        store.remove(LS.session);
         if (auth) {
           try { await signOut(auth); } catch (err) { toast(explainAuth(err), "error"); return; }
         }
@@ -3814,12 +3877,11 @@ service cloud.firestore {
           else if (name === "edit") closeModal("#edit");
           else if (name === "confirm") { pendingConfirm = null; closeModal("#confirm"); }
           else if (name === "people") { peopleEditing = null; closeModal("#people"); }
-          else if (name === "drawer") closeDrawer();
           return;
         }
       });
       $("#report-month").addEventListener("change", () => {
-        if (!$("#drawer-root").hidden) renderReport();
+        if (page === "report") renderReport();
       });
       $$("[data-tab]").forEach((btn) => {
         btn.addEventListener("click", () => setReportTab(btn.dataset.tab));
@@ -3845,8 +3907,9 @@ service cloud.firestore {
           closeTop();
           return;
         }
-        if (event.key === "/" && !typingTarget(event.target) && $("#auth-gate").hidden && $("#drawer-root").hidden && $("#settings").hidden && $("#edit").hidden && $("#confirm").hidden && $("#people").hidden) {
+        if (event.key === "/" && !typingTarget(event.target) && $("#auth-gate").hidden && $("#settings").hidden && $("#edit").hidden && $("#confirm").hidden && $("#people").hidden) {
           event.preventDefault();
+          if (page !== "dashboard") showPage("dashboard");
           $("#filter-search").focus();
         }
       });
@@ -3887,10 +3950,13 @@ service cloud.firestore {
       bindEvents();
       renderRules();
       renderFromData();
-      setAccess("signed-out");
+      showPage(store.get(LS.page) || "dashboard");
+      const returning = wantLive && store.get(LS.session) === "1";
+      setAccess(returning ? "restoring" : "signed-out");
       if (wantLive) {
         openFirebase(cfg).then(() => bindAuth()).catch((err) => {
           $("#login-error").textContent = explainFirebaseError(err);
+          setAccess("signed-out");
         });
       }
       icons();

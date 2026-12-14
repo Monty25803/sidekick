@@ -46,11 +46,15 @@ The name you register is your name on every task. Only an admin can correct it l
 
 Forgot the password? On the login screen, choose **Forgot password**. A reset mail goes to that email.
 
+After you sign in, this browser keeps you signed in until you choose **Sign out**. Closing the tab does not sign you out.
+
 ---
 
 ## Log work
 
-After you are signed in, open **Log work**.
+The menu has **Dashboard**, **Log task**, and **Report**. Dashboard is the board. Log task is the form. Report is the month.
+
+After you are signed in, open **Log task**.
 
 | Field | What to enter |
 | --- | --- |
@@ -105,7 +109,7 @@ The totals across the top count the month you have selected.
 
 ## Monthly report
 
-1. Choose **Monthly report**.
+1. Choose **Report** in the menu.
 2. Set **Report month**. This can be an earlier month. It does not follow the filter on the board.
 3. Read the summary, grouped by person.
 4. Use the tabs when you need another form of the same month.
@@ -201,7 +205,7 @@ Local folders older than 30 days are removed. Drive files and the on-screen hist
 2. Add one task for what you finished or what is still open.
 3. During the day, move your own tasks between In Progress, Blocked, and Pending Review.
 4. Set **Completed** when the work is done. Only an admin can open that task again.
-5. At the end of the month, open **Monthly report**, pick the month, and copy the summary or email.
+5. At the end of the month, open **Report**, pick the month, and copy the summary or email.
 
 <div align="center">
 
