@@ -93,7 +93,7 @@ You can change the status, description, ticket, module, type, and date on your o
 
 ## Read the month
 
-**Dashboard** counts the month and draws it: status, work type, and each person. A person's bar is split by work type. Choose a bar, a person, or a total to open those tasks on **Log task**.
+**Dashboard** counts the month and draws it as round shares: status, work type, and each person. Hover a slice to see its share. Choose a slice, a person, or a total to open those tasks on **Log task**.
 
 **Log task** has the form, then the task details.
 
@@ -105,7 +105,7 @@ You can change the status, description, ticket, module, type, and date on your o
 | Work type | Keeps one kind of work. |
 | Search | Matches the description, module, or ticket. |
 | Cards / Table | Switches the task details. |
-| A total or a chart | Opens Log task with that slice. Choose it again to clear. |
+| A total or a slice | Opens Log task with that share. Choose it again to clear. |
 
 ---
 

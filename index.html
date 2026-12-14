@@ -273,49 +273,66 @@
     .chart-grid { display: grid; gap: 1rem; margin-top: 1rem; }
     @media (min-width: 900px) { .chart-grid { grid-template-columns: 1fr 1fr; } }
     .chart-title { margin: 0; font-size: 0.95rem; font-weight: 800; color: var(--navy); }
-    .bar-row, .person-name {
+    .share { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 0.4rem 1rem; align-items: center; margin-top: 0.7rem; }
+    .donut-wrap { position: relative; width: 11rem; height: 11rem; margin: 0 auto; }
+    .donut { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
+    .donut-center {
+      position: absolute;
+      inset: 22%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-center strong { font-size: 1.45rem; font-weight: 800; color: var(--navy); letter-spacing: -0.04em; line-height: 1; }
+    .donut-center span { margin-top: 0.18rem; font-size: 0.68rem; font-weight: 800; color: #78716c; max-width: 5.4rem; line-height: 1.25; }
+    .slice { cursor: pointer; transition: stroke-width 0.15s ease; }
+    .slice:hover, .slice.is-on { stroke-width: 22; }
+    .legend-btn, .person-name {
       border: 0;
       background: transparent;
       color: inherit;
       font: inherit;
-      text-align: left;
       cursor: pointer;
     }
-    .bar-row {
+    .legend-btn {
       display: grid;
-      width: 100%;
-      grid-template-columns: minmax(6.5rem, 11rem) minmax(0, 1fr) auto;
-      gap: 0.55rem;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      gap: 0.45rem;
       align-items: center;
-      margin-top: 0.45rem;
-      padding: 0.32rem 0.35rem;
-      border-radius: 0.65rem;
+      width: 100%;
+      text-align: left;
+      border-radius: 0.75rem;
+      padding: 0.4rem 0.45rem;
+      color: #44403c;
+      font-weight: 700;
     }
-    .bar-row:hover, .person-name:hover { background: #f6f3ec; }
-    .bar-name { font-size: 0.82rem; font-weight: 700; color: #44403c; }
-    .bar-track, .stack-track {
-      display: flex;
-      height: 0.72rem;
-      border-radius: 999px;
-      background: #f3f0ea;
-      overflow: hidden;
-    }
-    .stack-track { gap: 2px; }
-    .bar-fill, .stack-seg { display: block; height: 100%; }
-    .bar-n { font-weight: 800; color: var(--navy); font-size: 0.9rem; min-width: 1.5rem; text-align: right; }
-    .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 0.85rem; margin: 0.7rem 0 0.15rem; }
+    .legend-btn:hover, .legend-btn.is-on, .person-name:hover, .person-name.is-on { background: #f6f3ec; }
+    .legend-btn i { width: 0.7rem; height: 0.7rem; border-radius: 99px; display: inline-block; }
+    .legend-btn strong { color: var(--navy); }
+    .legend-btn em { font-style: normal; color: #78716c; font-size: 0.78rem; min-width: 2.5rem; text-align: right; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 0.85rem; margin: 0.75rem 0 0.1rem; }
     .legend span { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 700; color: #57534e; }
     .legend i { width: 0.55rem; height: 0.55rem; border-radius: 99px; display: inline-block; }
-    .person-row {
-      display: grid;
-      grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr) auto;
-      gap: 0.3rem 0.7rem;
+    .people-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.75rem; margin-top: 0.85rem; }
+    .person-card {
+      border: 1px solid rgba(30, 27, 75, 0.06);
+      border-radius: 1.15rem;
+      background: #fffcf8;
+      padding: 0.85rem 0.65rem 0.7rem;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      padding: 0.7rem 0;
-      border-top: 1px solid rgba(30, 27, 75, 0.06);
+      gap: 0.35rem;
     }
-    .person-name { display: flex; align-items: center; gap: 0.45rem; border-radius: 0.65rem; padding: 0.2rem 0.3rem; font-weight: 800; color: var(--navy); }
-    .person-mix { grid-column: 1 / -1; margin: 0; }
+    .person-card .donut-wrap { width: 8.4rem; height: 8.4rem; }
+    .person-card .donut-center strong { font-size: 1.15rem; }
+    .person-name { display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px; padding: 0.28rem 0.5rem; font-weight: 800; color: var(--navy); }
+    @media (max-width: 640px) {
+      .share { grid-template-columns: 1fr; }
+    }
 
     .form-toggle {
       width: 100%;
@@ -2825,42 +2842,87 @@ service cloud.firestore {
       }
       return counts;
     }
-    function barButton(label, count, max, color, attr, value) {
-      const width = max ? Math.max(count ? 4 : 0, Math.round((count / max) * 100)) : 0;
-      return `<button type="button" class="bar-row" ${attr}="${esc(value)}">
-        <span class="bar-name">${esc(label)}</span>
-        <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:${width}%;background:${color}"></span></span>
-        <span class="bar-n">${count}</span>
-      </button>`;
+    function sharePct(count, total) {
+      if (!total || !count) return "0%";
+      const pct = Math.round((count / total) * 100);
+      return pct === 0 ? "<1%" : `${pct}%`;
+    }
+    function donutMarkup(parts) {
+      const drawn = parts.filter((part) => part.count > 0);
+      const total = drawn.reduce((sum, part) => sum + part.count, 0);
+      if (!total) {
+        return `<svg viewBox="0 0 120 120" class="donut" aria-hidden="true"><circle cx="60" cy="60" r="42" fill="none" stroke="#efeae2" stroke-width="16"/></svg>`;
+      }
+      const circ = 2 * Math.PI * 42;
+      const gap = drawn.length > 1 ? 2.4 : 0;
+      let cursor = 0;
+      const circles = drawn.map((part) => {
+        const length = (part.count / total) * circ;
+        const dash = Math.max(length - gap, 0.6);
+        const share = sharePct(part.count, total);
+        const circle = `<circle class="slice${part.on ? " is-on" : ""}" cx="60" cy="60" r="42" fill="none" stroke="${part.color}" stroke-width="16" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-cursor).toFixed(2)}" ${part.attrs} data-share="${esc(share)}" data-share-label="${esc(part.label)}"><title>${esc(part.label)} · ${part.count} · ${esc(share)}</title></circle>`;
+        cursor += length;
+        return circle;
+      }).join("");
+      return `<svg viewBox="0 0 120 120" class="donut" aria-hidden="true">${circles}</svg>`;
+    }
+    function shareBlock(parts) {
+      const total = parts.reduce((sum, part) => sum + part.count, 0);
+      const legend = parts.map((part) => `<button type="button" class="legend-btn${part.on ? " is-on" : ""}" ${part.attrs} data-share="${esc(sharePct(part.count, total))}" data-share-label="${esc(part.label)}">
+        <i style="background:${part.color}"></i>
+        <span>${esc(part.label)}</span>
+        <strong>${part.count}</strong>
+        <em>${esc(sharePct(part.count, total))}</em>
+      </button>`).join("");
+      return `<div class="share">
+        <div class="donut-wrap" data-center-n="${total}" data-center-l="tasks">
+          ${donutMarkup(parts)}
+          <div class="donut-center"><strong>${total}</strong><span>tasks</span></div>
+        </div>
+        <div class="share-legend">${legend}</div>
+      </div>`;
     }
     function renderCharts(month) {
       const list = tasks.filter((task) => task.monthKey === month);
+      const filters = currentFilters();
       const statusCounts = countBy(list, "status");
       const typeCounts = countBy(list, "workType");
-      const statusMax = Math.max(1, ...STATUSES.map((status) => statusCounts.get(status) || 0));
-      const typeMax = Math.max(1, ...WORK_TYPES.map((type) => typeCounts.get(type) || 0));
-      $("#chart-status").innerHTML = STATUSES.map((status) => barButton(status, statusCounts.get(status) || 0, statusMax, STATUS_COLOR[status] || "#312e81", "data-chart-status", status)).join("");
-      $("#chart-type").innerHTML = WORK_TYPES.map((type) => barButton(type, typeCounts.get(type) || 0, typeMax, TYPE_COLOR[type] || "#312e81", "data-chart-type", type)).join("");
+      $("#chart-status").innerHTML = shareBlock(STATUSES.map((status) => ({
+        label: status,
+        count: statusCounts.get(status) || 0,
+        color: STATUS_COLOR[status] || "#312e81",
+        on: filters.status === status,
+        attrs: `data-chart-status="${esc(status)}"`,
+      })));
+      $("#chart-type").innerHTML = shareBlock(WORK_TYPES.map((type) => ({
+        label: type,
+        count: typeCounts.get(type) || 0,
+        color: TYPE_COLOR[type] || "#312e81",
+        on: filters.type === type,
+        attrs: `data-chart-type="${esc(type)}"`,
+      })));
       $("#type-legend").innerHTML = WORK_TYPES.map((type) => `<span><i style="background:${TYPE_COLOR[type] || "#312e81"}"></i>${esc(type)}</span>`).join("");
       const people = groupTasks(list);
       people.sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
       $("#chart-people").innerHTML = people.length
-        ? people.map(([name, items]) => {
+        ? `<div class="people-grid">${people.map(([name, items]) => {
           const byType = countBy(items, "workType");
-          const segments = WORK_TYPES.map((type) => {
-            const count = byType.get(type) || 0;
-            if (!count) return "";
-            const width = Math.round((count / items.length) * 100);
-            return `<span class="stack-seg" style="width:${width}%;background:${TYPE_COLOR[type] || "#312e81"}" title="${esc(type)} ${count}"></span>`;
-          }).join("");
-          const mix = WORK_TYPES.filter((type) => byType.get(type)).map((type) => `${type} ${byType.get(type)}`).join(" · ");
-          return `<div class="person-row">
-            <button type="button" class="person-name" data-chart-member="${esc(name)}">${avatarHtml(name, true)}<span>${esc(name)}</span></button>
-            <div class="stack-track" aria-hidden="true">${segments}</div>
-            <span class="bar-n">${items.length}</span>
-            <p class="tiny person-mix">${esc(mix)}</p>
-          </div>`;
-        }).join("")
+          const parts = WORK_TYPES.map((type) => ({
+            label: type,
+            count: byType.get(type) || 0,
+            color: TYPE_COLOR[type] || "#312e81",
+            on: filters.member === name && filters.type === type,
+            attrs: `data-chart-member="${esc(name)}" data-chart-type="${esc(type)}"`,
+          }));
+          const named = filters.member === name && !filters.type;
+          return `<article class="person-card">
+            <div class="donut-wrap" data-center-n="${items.length}" data-center-l="tasks">
+              ${donutMarkup(parts)}
+              <div class="donut-center"><strong>${items.length}</strong><span>tasks</span></div>
+            </div>
+            <button type="button" class="person-name${named ? " is-on" : ""}" data-chart-member="${esc(name)}">${avatarHtml(name, true)}<span>${esc(name)}</span></button>
+          </article>`;
+        }).join("")}</div>`
         : `<p class="hint" style="margin:0.7rem 0 0;">No tasks in ${esc(monthLabel(month))}.</p>`;
     }
     function renderResultMeta(visible, filters) {
@@ -3641,9 +3703,9 @@ service cloud.firestore {
         date: "14 Dec 2026",
         title: "The dashboard shows the month, and task details stay with Log task",
         points: [
-          "Dashboard shows the month as bars: status, work type, and each person.",
-          "A person's bar is split by work type.",
-          "Choosing a bar, a person, or a total opens those tasks under Log task.",
+          "Dashboard shows the month as round shares: status, work type, and each person.",
+          "Hover a slice to see its share. Choose a slice or a person to open those tasks.",
+          "Each person's ring is split by work type.",
           "Log task has the form, then the full task details for the month.",
         ],
       },
@@ -4027,21 +4089,37 @@ service cloud.firestore {
         renderView();
       });
       $("#dash-charts").addEventListener("click", (event) => {
-        const status = event.target.closest("[data-chart-status]");
-        const type = event.target.closest("[data-chart-type]");
-        const member = event.target.closest("[data-chart-member]");
-        if (status) {
-          const select = $("#filter-status");
-          select.value = select.value === status.dataset.chartStatus ? "" : status.dataset.chartStatus;
-        } else if (type) {
-          const select = $("#filter-type");
-          select.value = select.value === type.dataset.chartType ? "" : type.dataset.chartType;
-        } else if (member) {
-          const select = $("#filter-member");
-          select.value = select.value === member.dataset.chartMember ? "" : member.dataset.chartMember;
-        } else return;
+        const node = event.target.closest("[data-chart-status], [data-chart-type], [data-chart-member]");
+        if (!node) return;
+        const status = node.dataset.chartStatus || "";
+        const type = node.dataset.chartType || "";
+        const member = node.dataset.chartMember || "";
+        const same = (!status || $("#filter-status").value === status)
+          && (!type || $("#filter-type").value === type)
+          && (!member || $("#filter-member").value === member);
+        if (status) $("#filter-status").value = same ? "" : status;
+        if (type) $("#filter-type").value = same ? "" : type;
+        if (member) $("#filter-member").value = same ? "" : member;
         renderView();
         showPage("log");
+      });
+      $("#dash-charts").addEventListener("mouseover", (event) => {
+        const hit = event.target.closest("[data-share]");
+        const card = event.target.closest(".share, .person-card");
+        if (!hit || !card) return;
+        const center = card.querySelector(".donut-center");
+        if (!center) return;
+        center.querySelector("strong").textContent = hit.dataset.share;
+        center.querySelector("span").textContent = hit.dataset.shareLabel;
+      });
+      $("#dash-charts").addEventListener("mouseout", (event) => {
+        const card = event.target.closest(".share, .person-card");
+        if (!card || card.contains(event.relatedTarget)) return;
+        const center = card.querySelector(".donut-center");
+        const wrap = card.querySelector(".donut-wrap");
+        if (!center || !wrap) return;
+        center.querySelector("strong").textContent = wrap.dataset.centerN;
+        center.querySelector("span").textContent = wrap.dataset.centerL;
       });
       $("#filter-search").addEventListener("input", renderView);
       $("#clear-filters").addEventListener("click", clearFilters);
