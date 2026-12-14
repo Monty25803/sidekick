@@ -52,7 +52,7 @@ After you sign in, this browser keeps you signed in until you choose **Sign out*
 
 ## Log work
 
-The menu has **Dashboard**, **Log task**, and **Report**. Dashboard is the board. Log task is the form. Report is the month.
+The menu has **Dashboard**, **Log task**, and **Report**. Dashboard is the board. Log task is the form. Report is the month. An admin also has **Admin**, for approvals and backups.
 
 After you are signed in, open **Log task**.
 
@@ -134,7 +134,7 @@ The admin account is the only login that sees **Approvals**, **People**, **Setti
 ### Approve a teammate
 
 1. Sign in.
-2. On the board, open **Approvals**. A waiting person is also marked on **People**.
+2. Open **Admin**. A waiting person is also marked on **People**.
 3. Choose **Approve** or **Reject**.
 
 An approved person can sign in and log work. A rejected person stays out.

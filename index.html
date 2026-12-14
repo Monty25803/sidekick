@@ -102,6 +102,7 @@
     .nav-item.is-on .count-pill { background: #f59e0b; color: #1e1b4b; }
     @media (max-width: 640px) {
       .nav-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+      .nav-row:has(#nav-admin:not([hidden])) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .nav-item { padding-inline: 0.35rem; font-size: 0.82rem; }
     }
     .brand { display: flex; align-items: center; gap: 0.75rem; margin-right: auto; min-width: 0; }
@@ -1055,6 +1056,11 @@
           <span>Report</span>
           <span class="count-pill" id="report-count">0</span>
         </button>
+        <button type="button" class="nav-item" id="nav-admin" data-nav="admin" hidden>
+          <i data-lucide="shield"></i>
+          <span>Admin</span>
+          <span class="count-pill" id="admin-count" hidden>0</span>
+        </button>
       </div>
     </nav>
     <div class="brand-bar"></div>
@@ -1067,25 +1073,6 @@
     </div>
 
     <div class="view-stack" id="view-dashboard" data-view="dashboard">
-    <div class="dash-admin">
-    <section class="panel" id="approvals" hidden aria-labelledby="approvals-title">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;">
-        <h2 class="section-title" id="approvals-title" style="margin:0;">Approvals</h2>
-        <span class="count-pill" id="approvals-count" hidden>0</span>
-      </div>
-      <div id="approval-list" style="margin-top:0.35rem;"></div>
-    </section>
-
-    <section class="panel" id="backups" hidden aria-labelledby="backups-title">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
-        <h2 class="section-title" id="backups-title" style="margin:0;">Backups</h2>
-        <button type="button" class="btn btn-primary" id="backup-now">Back up now</button>
-      </div>
-      <p class="hint" id="backup-drive-note" style="margin:0.45rem 0 0;"></p>
-      <div id="backup-list" style="margin-top:0.35rem;"></div>
-    </section>
-    </div>
-
     <section aria-label="Task totals">
       <div class="stat-grid" id="stats">
         <button type="button" class="stat-card" data-stat="__active" aria-pressed="false">
@@ -1173,6 +1160,25 @@
       <div id="board" style="margin-top:0.95rem;">
         <p class="hint">Loading Sidekick…</p>
       </div>
+    </section>
+    </div>
+
+    <div class="view-stack dash-admin" id="view-admin" data-view="admin" hidden>
+    <section class="panel" id="approvals" hidden aria-labelledby="approvals-title">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;">
+        <h2 class="section-title" id="approvals-title" style="margin:0;">Approvals</h2>
+        <span class="count-pill" id="approvals-count" hidden>0</span>
+      </div>
+      <div id="approval-list" style="margin-top:0.35rem;"></div>
+    </section>
+
+    <section class="panel" id="backups" hidden aria-labelledby="backups-title">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
+        <h2 class="section-title" id="backups-title" style="margin:0;">Backups</h2>
+        <button type="button" class="btn btn-primary" id="backup-now">Back up now</button>
+      </div>
+      <p class="hint" id="backup-drive-note" style="margin:0.45rem 0 0;"></p>
+      <div id="backup-list" style="margin-top:0.35rem;"></div>
     </section>
     </div>
 
@@ -1653,6 +1659,7 @@ service cloud.firestore {
     let lastAppliedName = "";
     let viewMode = "cards";
     let page = "dashboard";
+    let restoreAdminPage = false;
     let firebaseApp = null;
     let db = null;
     let auth = null;
@@ -2006,12 +2013,22 @@ service cloud.firestore {
       const admin = viewerIsAdmin();
       $("#sign-out").hidden = !signedIn;
       $("#open-people").hidden = !admin;
+      $("#nav-admin").hidden = !admin;
       $("#open-settings").hidden = !admin;
       $("#sync-banner-settings").hidden = !admin;
       const pendingN = directory.filter((user) => user.status === "pending").length;
       const count = $("#people-count");
       count.hidden = !pendingN;
       count.textContent = pendingN ? String(pendingN) : "";
+      const adminCount = $("#admin-count");
+      if (adminCount) {
+        adminCount.hidden = !pendingN;
+        adminCount.textContent = pendingN ? String(pendingN) : "";
+      }
+      if (admin && restoreAdminPage) {
+        restoreAdminPage = false;
+        showPage("admin");
+      } else if (!admin && page === "admin") showPage("dashboard");
       renderApprovals();
       renderBackups();
     }
@@ -3464,9 +3481,10 @@ service cloud.firestore {
       syncOverlay();
     }
     function showPage(name, focusLog) {
-      const next = ["dashboard", "log", "report"].includes(name) ? name : "dashboard";
+      if (focusLog) restoreAdminPage = false;
+      const next = ["dashboard", "log", "report", "admin"].includes(name) && (name !== "admin" || viewerIsAdmin()) ? name : "dashboard";
       page = next;
-      store.set(LS.page, next);
+      if (!(restoreAdminPage && store.get(LS.page) === "admin" && next === "dashboard")) store.set(LS.page, next);
       $$("[data-view]").forEach((el) => {
         el.hidden = el.dataset.view !== next;
       });
@@ -3950,7 +3968,9 @@ service cloud.firestore {
       bindEvents();
       renderRules();
       renderFromData();
-      showPage(store.get(LS.page) || "dashboard");
+      const savedPage = store.get(LS.page) || "dashboard";
+      restoreAdminPage = savedPage === "admin";
+      showPage(restoreAdminPage ? "dashboard" : savedPage);
       const returning = wantLive && store.get(LS.session) === "1";
       setAccess(returning ? "restoring" : "signed-out");
       if (wantLive) {
