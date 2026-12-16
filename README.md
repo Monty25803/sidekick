@@ -52,7 +52,7 @@ After you sign in, this browser keeps you signed in until you choose **Sign out*
 
 ## Log work
 
-The menu has **Dashboard**, **Log task**, **Report**, and **Notes**. Dashboard is the month in charts: status, work type, and each person. Log task is the form, then the task details. Report is the month. Notes lists every change already shipped, newest first. An admin also has **Admin**, for approvals and backups.
+The menu has **Dashboard**, **Log task**, **Report**, **Readiness**, and **Notes**. Dashboard is the month in charts: status, work type, and each person. Log task is the form, then the task details. Report is the month. Readiness shows the Stockone knowledge sheet by module and by person, with a link to open it and manage the numbers. Notes lists every change already shipped, newest first. An admin also has **Admin**, for approvals and backups.
 
 After you are signed in, open **Log task**.
 

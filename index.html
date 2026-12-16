@@ -330,6 +330,19 @@
     .person-card .donut-wrap { width: 8.4rem; height: 8.4rem; }
     .person-card .donut-center strong { font-size: 1.15rem; }
     .person-name { display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px; padding: 0.28rem 0.5rem; font-weight: 800; color: var(--navy); }
+    .knowledge-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.8rem; }
+    .knowledge-stats { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); margin-top: 1rem; }
+    .knowledge-stat { background: #fffcf8; border: 1px solid rgba(30, 27, 75, 0.06); border-radius: 1rem; padding: 0.85rem 0.95rem; }
+    .knowledge-stat strong { display: block; margin-top: 0.35rem; font-size: 1.6rem; letter-spacing: -0.03em; color: var(--navy); line-height: 1; }
+    .cov { display: grid; grid-template-columns: minmax(4.5rem, 1fr) auto; gap: 0.45rem; align-items: center; min-width: 8.5rem; }
+    .cov-track { display: block; height: 0.55rem; border-radius: 999px; background: #f3f0ea; overflow: hidden; }
+    .cov-fill { display: block; height: 100%; border-radius: 999px; }
+    .risk-pill { display: inline-flex; min-width: 1.7rem; justify-content: center; border-radius: 999px; padding: 0.12rem 0.45rem; font-weight: 800; font-size: 0.78rem; background: #f5f5f4; color: #57534e; }
+    .risk-pill.is-risk { background: #ffe4e6; color: #be123c; }
+    .knowledge-person .cov-track { margin-top: 0.55rem; }
+    .knowledge-person .tiny { display: block; margin-top: 0.4rem; }
+    .person-cell { min-width: 5.4rem; }
+    .person-cell .cov { min-width: 0; }
     @media (max-width: 640px) {
       .share { grid-template-columns: 1fr; }
     }
@@ -1129,6 +1142,10 @@
           <span>Report</span>
           <span class="count-pill" id="report-count">0</span>
         </button>
+        <button type="button" class="nav-item" data-nav="readiness">
+          <i data-lucide="book-open"></i>
+          <span>Readiness</span>
+        </button>
         <button type="button" class="nav-item" data-nav="notes">
           <i data-lucide="scroll-text"></i>
           <span>Notes</span>
@@ -1397,6 +1414,47 @@
             <pre class="mono-preview" id="csv-raw"></pre>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="panel view-stack" id="view-readiness" data-view="readiness" hidden aria-labelledby="readiness-title">
+      <div class="knowledge-head">
+        <div>
+          <p class="section-kicker">Stockone</p>
+          <h2 class="section-title" id="readiness-title" style="margin:0.15rem 0 0;">Knowledge &amp; Readiness</h2>
+          <p class="hint" id="readiness-note" style="margin:0.4rem 0 0;">The module detail from the sheet.</p>
+        </div>
+        <a class="btn btn-primary" id="open-sheet" href="https://docs.google.com/spreadsheets/d/1xY0NtYJ4514rNoB4iyGaRYYPMH5pObqI8ILTAaDXdNE/edit?gid=1002#gid=1002" target="_blank" rel="noopener noreferrer">
+          <i data-lucide="external-link" class="h-4 w-4"></i>
+          <span>Open the sheet</span>
+        </a>
+      </div>
+      <div class="knowledge-stats" id="readiness-stats"></div>
+      <div class="table-wrap" style="margin-top:1rem;">
+        <table class="tasks">
+          <caption class="sr-only">Module readiness</caption>
+          <thead>
+            <tr>
+              <th>Module</th>
+              <th>Sub-modules</th>
+              <th>Avg coverage</th>
+              <th>At risk</th>
+            </tr>
+          </thead>
+          <tbody id="readiness-rows"></tbody>
+        </table>
+      </div>
+      <h3 class="section-title" id="readiness-people-title" style="margin:1.45rem 0 0;font-size:1.2rem;">Each person</h3>
+      <p class="hint" style="margin:0.3rem 0 0;">How much of the sheet each person has marked Ok.</p>
+      <div class="knowledge-stats" id="readiness-people"></div>
+      <div class="table-wrap" style="margin-top:1rem;">
+        <table class="tasks">
+          <caption class="sr-only">Coverage by person and module</caption>
+          <thead>
+            <tr id="readiness-people-head"></tr>
+          </thead>
+          <tbody id="readiness-people-rows"></tbody>
+        </table>
       </div>
     </section>
 
@@ -3700,6 +3758,15 @@ service cloud.firestore {
     }
     const RELEASES = [
       {
+        date: "16 Dec 2026",
+        title: "Knowledge readiness is in the menu",
+        points: [
+          "Readiness shows the Stockone module detail: sub-modules, coverage, and what is at risk.",
+          "Each person shows their coverage, and every module shows that person's share.",
+          "Open the sheet to change the numbers. This page reads that sheet.",
+        ],
+      },
+      {
         date: "14 Dec 2026",
         title: "The dashboard shows the month, and task details stay with Log task",
         points: [
@@ -3865,9 +3932,233 @@ service cloud.firestore {
         </article>
       `).join("");
     }
+    const SHEET_URL = "https://docs.google.com/spreadsheets/d/1xY0NtYJ4514rNoB4iyGaRYYPMH5pObqI8ILTAaDXdNE/edit?gid=1002#gid=1002";
+    const KNOWLEDGE_FALLBACK = [
+      ["MASTERS", 29, 78.6, 1],
+      ["INBOUND", 12, 98.3, 0],
+      ["NON PO INVOICE", 2, 80, 0],
+      ["STOCK LOCATOR", 8, 70, 1],
+      ["BUDGET", 4, 80, 0],
+      ["OUTBOUND", 7, 77.1, 1],
+      ["REPORTS", 77, 81.3, 0],
+      ["VMS ACCESS", 8, 45, 0],
+      ["UAR", 3, 60, 0],
+      ["DOWNLOAD", 1, 60, 0],
+      ["UPLOAD", 99, 45.9, 14],
+      ["USER GUIDE", 1, 40, 0],
+      ["SCHEDULER", 6, 26.7, 4],
+      ["CONFIGURATION", 10, 40, 2],
+      ["NETSUITE INVOICES", 2, 20, 2],
+      ["PARAMETER CONFIG", 1, 40, 0],
+      ["FUNCTIONAL TASKS", 26, 71.5, 1],
+    ].map(([module, subs, coverage, risk]) => ({ module, subs, coverage, risk }));
+    const PEOPLE_FALLBACK = {
+      names: ["Abhilash", "Anika", "Ayushman", "Gowri", "Devi"],
+      done: [112, 194, 221, 131, 291],
+      modules: [
+        ["MASTERS", 29, [14, 20, 24, 28, 28]],
+        ["INBOUND", 12, [11, 12, 12, 12, 12]],
+        ["NON PO INVOICE", 2, [2, 2, 2, 0, 2]],
+        ["STOCK LOCATOR", 8, [5, 7, 5, 5, 6]],
+        ["BUDGET", 4, [4, 4, 4, 0, 4]],
+        ["OUTBOUND", 7, [5, 7, 4, 6, 5]],
+        ["REPORTS", 77, [71, 77, 76, 12, 77]],
+        ["VMS ACCESS", 8, [0, 2, 8, 0, 8]],
+        ["UAR", 3, [0, 3, 3, 0, 3]],
+        ["DOWNLOAD", 1, [0, 1, 1, 0, 1]],
+        ["UPLOAD", 99, [0, 33, 51, 44, 99]],
+        ["USER GUIDE", 1, [0, 1, 0, 0, 1]],
+        ["SCHEDULER", 6, [0, 0, 2, 0, 6]],
+        ["CONFIGURATION", 10, [0, 2, 8, 0, 10]],
+        ["NETSUITE INVOICES", 2, [0, 0, 0, 0, 2]],
+        ["PARAMETER CONFIG", 1, [0, 0, 1, 0, 1]],
+        ["FUNCTIONAL TASKS", 26, [0, 23, 20, 24, 26]],
+      ],
+    };
+    let knowledgeRows = null;
+    let knowledgePeople = null;
+    let knowledgeLive = false;
+    function sheetCellText(cell) {
+      if (!cell) return "";
+      if (cell.f != null && String(cell.f) !== "") return String(cell.f);
+      if (cell.v == null) return "";
+      return String(cell.v);
+    }
+    function sheetCoverage(cell) {
+      const formatted = sheetCellText(cell);
+      if (formatted.includes("%")) {
+        const parsed = parseFloat(formatted);
+        return Number.isFinite(parsed) ? parsed : 0;
+      }
+      const value = typeof cell?.v === "number" ? cell.v : parseFloat(formatted);
+      if (!Number.isFinite(value)) return 0;
+      return value <= 1 ? value * 100 : value;
+    }
+    function rowsFromSheet(payload) {
+      const grid = payload?.table?.rows;
+      if (!Array.isArray(grid)) return [];
+      return grid.map((row) => {
+        const cells = row?.c || [];
+        const module = sheetCellText(cells[1]).trim();
+        if (!module || module === "Module" || !/[A-Z]/.test(module)) return null;
+        const subs = Number(cells[2]?.v ?? sheetCellText(cells[2]));
+        const risk = Number(cells[4]?.v ?? sheetCellText(cells[4]));
+        if (!Number.isFinite(subs)) return null;
+        return {
+          module,
+          subs,
+          coverage: sheetCoverage(cells[3]),
+          risk: Number.isFinite(risk) ? risk : 0,
+        };
+      }).filter(Boolean);
+    }
+    function peopleFromSheet(payload) {
+      const grid = payload?.table?.rows;
+      if (!Array.isArray(grid)) return null;
+      const rows = grid.map((row) => (row?.c || []).map(sheetCellText));
+      const header = rows.find((cells) => cells.some((cell) => cell.trim() === "Sub-module"));
+      if (!header) return null;
+      const moduleCol = header.findIndex((cell) => cell.trim() === "Module");
+      const subCol = header.findIndex((cell) => cell.trim() === "Sub-module");
+      if (moduleCol < 0 || subCol < 0) return null;
+      const names = [];
+      const cols = [];
+      for (let col = subCol + 1; col < header.length; col += 1) {
+        const name = header[col].trim();
+        if (!name) break;
+        if (/frequency/i.test(name)) continue;
+        if (name === "Module" || /coverage|sub-module/i.test(name)) break;
+        names.push(name);
+        cols.push(col);
+      }
+      if (!names.length) return null;
+      const modules = [];
+      const byName = new Map();
+      rows.forEach((cells) => {
+        const module = (cells[moduleCol] || "").trim();
+        const sub = (cells[subCol] || "").trim();
+        if (!module || !sub || !/[A-Za-z]/.test(module) || module === "Module") return;
+        let bucket = byName.get(module);
+        if (!bucket) {
+          bucket = { module, total: 0, done: names.map(() => 0) };
+          byName.set(module, bucket);
+          modules.push(bucket);
+        }
+        bucket.total += 1;
+        cols.forEach((col, index) => {
+          if (/^ok$/i.test((cells[col] || "").trim())) bucket.done[index] += 1;
+        });
+      });
+      if (!modules.length) return null;
+      const total = modules.reduce((sum, row) => sum + row.total, 0);
+      return {
+        names,
+        done: names.map((_, index) => modules.reduce((sum, row) => sum + row.done[index], 0)),
+        total,
+        modules,
+      };
+    }
+    function coverageColor(pct) {
+      if (pct >= 75) return "#0d9488";
+      if (pct >= 50) return "#d97706";
+      return "#e11d48";
+    }
+    function renderKnowledge() {
+      const rows = knowledgeRows?.length ? knowledgeRows : KNOWLEDGE_FALLBACK;
+      const subs = rows.reduce((sum, row) => sum + row.subs, 0);
+      const risk = rows.reduce((sum, row) => sum + row.risk, 0);
+      const weighted = subs ? rows.reduce((sum, row) => sum + row.coverage * row.subs, 0) / subs : 0;
+      const link = $("#open-sheet");
+      if (link) link.href = SHEET_URL;
+      const note = $("#readiness-note");
+      if (note) note.textContent = knowledgeLive
+        ? "Read from the sheet. Open it to change a number."
+        : "Showing the saved copy. Open the sheet to manage it.";
+      const stats = $("#readiness-stats");
+      if (stats) {
+        const cards = [
+          ["Modules", String(rows.length)],
+          ["Sub-modules", String(subs)],
+          ["Coverage", `${weighted.toFixed(1)}%`],
+          ["At risk", String(risk)],
+        ];
+        stats.innerHTML = cards.map(([label, value]) => `<div class="knowledge-stat"><span class="tiny">${esc(label)}</span><strong>${esc(value)}</strong></div>`).join("");
+      }
+      const body = $("#readiness-rows");
+      if (body) {
+        body.innerHTML = rows.map((row) => {
+          const width = Math.max(0, Math.min(100, row.coverage));
+          return `<tr>
+            <td><strong>${esc(row.module)}</strong></td>
+            <td>${row.subs}</td>
+            <td><div class="cov"><span class="cov-track"><span class="cov-fill" style="width:${width.toFixed(1)}%;background:${coverageColor(row.coverage)}"></span></span><span>${row.coverage.toFixed(1)}%</span></div></td>
+            <td><span class="risk-pill${row.risk ? " is-risk" : ""}">${row.risk}</span></td>
+          </tr>`;
+        }).join("");
+      }
+      const people = knowledgePeople || {
+        names: PEOPLE_FALLBACK.names,
+        done: PEOPLE_FALLBACK.done,
+        total: PEOPLE_FALLBACK.done.length ? PEOPLE_FALLBACK.modules.reduce((sum, row) => sum + row[1], 0) : 0,
+        modules: PEOPLE_FALLBACK.modules.map(([module, total, done]) => ({ module, total, done })),
+      };
+      const peopleRoot = $("#readiness-people");
+      if (peopleRoot) {
+        peopleRoot.innerHTML = people.names.map((name, index) => {
+          const done = people.done[index] || 0;
+          const total = people.total || 0;
+          const pct = total ? (100 * done) / total : 0;
+          const left = Math.max(0, total - done);
+          return `<div class="knowledge-stat knowledge-person"><span class="tiny">${esc(name)}</span><strong>${pct.toFixed(1)}%</strong><span class="cov-track"><span class="cov-fill" style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%;background:${coverageColor(pct)}"></span></span><span class="tiny">${done} done · ${left} left</span></div>`;
+        }).join("");
+      }
+      const head = $("#readiness-people-head");
+      const personRows = $("#readiness-people-rows");
+      if (head && personRows) {
+        head.innerHTML = `<th>Module</th>${people.names.map((name) => `<th>${esc(name)}</th>`).join("")}`;
+        personRows.innerHTML = people.modules.map((row) => {
+          const cells = people.names.map((_, index) => {
+            const done = row.done[index] || 0;
+            const pct = row.total ? (100 * done) / row.total : 0;
+            const width = Math.max(0, Math.min(100, pct));
+            return `<td class="person-cell"><div class="cov"><span class="cov-track"><span class="cov-fill" style="width:${width.toFixed(1)}%;background:${coverageColor(pct)}"></span></span><span>${pct.toFixed(0)}%</span></div></td>`;
+          }).join("");
+          return `<tr><td><strong>${esc(row.module)}</strong></td>${cells}</tr>`;
+        }).join("");
+      }
+    }
+    function loadSheet(gid, cb, onPayload) {
+      window[cb] = (payload) => {
+        onPayload(payload);
+        try { delete window[cb]; } catch { /* ignore */ }
+      };
+      const script = document.createElement("script");
+      const tqx = encodeURIComponent(`out:json;responseHandler:${cb}`);
+      script.src = `https://docs.google.com/spreadsheets/d/1xY0NtYJ4514rNoB4iyGaRYYPMH5pObqI8ILTAaDXdNE/gviz/tq?tqx=${tqx}&gid=${gid}`;
+      script.onerror = () => renderKnowledge();
+      document.head.appendChild(script);
+    }
+    function loadKnowledge() {
+      if (loadKnowledge.started) return;
+      loadKnowledge.started = true;
+      loadSheet(1002, "sidekickKnowledge", (payload) => {
+        const rows = rowsFromSheet(payload);
+        if (!rows.length) return;
+        knowledgeRows = rows;
+        knowledgeLive = true;
+        renderKnowledge();
+      });
+      loadSheet(0, "sidekickPeople", (payload) => {
+        const people = peopleFromSheet(payload);
+        if (!people) return;
+        knowledgePeople = people;
+        knowledgeLive = true;
+        renderKnowledge();
+      });
+    }
     function showPage(name, focusLog) {
       if (focusLog) restoreAdminPage = false;
-      const next = ["dashboard", "log", "report", "notes", "admin"].includes(name) && (name !== "admin" || viewerIsAdmin()) ? name : "dashboard";
+      const next = ["dashboard", "log", "report", "readiness", "notes", "admin"].includes(name) && (name !== "admin" || viewerIsAdmin()) ? name : "dashboard";
       page = next;
       if (!(restoreAdminPage && store.get(LS.page) === "admin" && next === "dashboard")) store.set(LS.page, next);
       $$("[data-view]").forEach((el) => {
@@ -3880,6 +4171,7 @@ service cloud.firestore {
         else btn.removeAttribute("aria-current");
       });
       if (next === "report") renderReport();
+      if (next === "readiness") renderKnowledge();
       if (next === "log" && focusLog) {
         const desc = $("#field-desc");
         if (desc) desc.focus();
@@ -4395,6 +4687,8 @@ service cloud.firestore {
       renderRules();
       renderFromData();
       renderNotes();
+      renderKnowledge();
+      loadKnowledge();
       const savedPage = store.get(LS.page) || "dashboard";
       restoreAdminPage = savedPage === "admin";
       showPage(restoreAdminPage ? "dashboard" : savedPage);
